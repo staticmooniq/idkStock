@@ -14,6 +14,7 @@ import { BRAND } from "@/lib/brand";
 import { useUiStore } from "@/stores/ui-store";
 import { Button, RollLabel } from "@/components/ui/button";
 import { AccentSwitcher } from "@/components/ui/accent-switcher";
+import { LampToggle } from "@/components/ui/lamp-toggle";
 import { Disclaimer } from "@/components/disclaimer";
 import {
   FadeSlide,
@@ -193,32 +194,29 @@ export default function LandingPage() {
             </Link>
           </nav>
 
-          {/* Right spacer + utility controls */}
+          {/* Right: Auth CTAs (cleanly balanced with left brand) */}
           <div className="flex items-center justify-end gap-2">
-            <AccentSwitcher className="hidden rounded-full lg:inline-flex" />
-            <button
-              type="button"
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-              className="liquid-glass inline-flex h-10 w-10 items-center justify-center rounded-full text-text-secondary transition-colors hover:text-text-primary"
-            >
-              {theme === "dark" ? (
-                <Sun className="h-4 w-4" strokeWidth={1.6} />
-              ) : (
-                <Moon className="h-4 w-4" strokeWidth={1.6} />
-              )}
-            </button>
-            <Link
-              href="/auth/login"
-              className="hidden rounded-full px-3.5 py-2 text-xs font-medium text-text-secondary transition-colors hover:text-text-primary sm:inline-flex"
-            >
-              Sign in
-            </Link>
-            <Link href="/auth/signup" className="hidden sm:inline-flex">
-              <Button size="sm" variant="chrome">
-                Get started
-              </Button>
-            </Link>
+            {isLoggedIn ? (
+              <Link href="/dashboard" className="hidden sm:inline-flex">
+                <Button size="sm" variant="chrome">
+                  Dashboard
+                </Button>
+              </Link>
+            ) : (
+              <>
+                <Link
+                  href="/auth/login"
+                  className="hidden rounded-full px-3.5 py-2 text-xs font-medium text-text-secondary transition-colors hover:text-text-primary sm:inline-flex"
+                >
+                  Sign in
+                </Link>
+                <Link href="/auth/signup" className="hidden sm:inline-flex">
+                  <Button size="sm" variant="chrome">
+                    Get started
+                  </Button>
+                </Link>
+              </>
+            )}
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
@@ -284,6 +282,14 @@ export default function LandingPage() {
           </div>
         ) : null}
       </header>
+
+      {/* Top-right extreme corner: Lamp Mode toggle + Theme Colour dropdown */}
+      <div className="fixed right-4 top-0 z-50 hidden items-start gap-2.5 sm:flex">
+        <LampToggle />
+        <div className="pt-2.5">
+          <AccentSwitcher />
+        </div>
+      </div>
 
       {/* Signature First-Screen Hero — Live Sub-Pixel Smooth Candles v2 */}
       <section className="relative -mt-[60px] flex min-h-[100dvh] flex-col justify-center overflow-hidden border-b border-border-subtle pt-16 sm:pt-20">
