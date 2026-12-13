@@ -3,12 +3,15 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Bell,
   BookOpen,
   CandlestickChart,
+  ChevronDown,
   Compass,
   Flame,
+  Grid2x2,
   Layers,
   LayoutDashboard,
   LogOut,
@@ -21,7 +24,9 @@ import {
   ShieldCheck,
   Sun,
   Trophy,
+  User,
   Users,
+  X,
 } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import { cn } from "@/lib/utils";
@@ -55,18 +60,25 @@ interface MeResponse {
   };
 }
 
-const NAV_ITEMS = [
+const CORE_NAV = [
+  { href: "/dashboard", label: "Home", icon: LayoutDashboard },
+  { href: "/learn", label: "Learn", icon: BookOpen },
+];
+
+const MORE_NAV = [
+  { href: "/trade", label: "Trade", desc: "Paper simulator", icon: CandlestickChart },
+  { href: "/portfolio", label: "Portfolio", desc: "Holdings & health", icon: PieChart },
+  { href: "/studio", label: "Studio", desc: "Ideal blueprint", icon: Layers },
+  { href: "/challenges", label: "Challenges", desc: "Weekly & historical", icon: Trophy },
+  { href: "/community", label: "Community", desc: "Leaderboard", icon: Users },
+  { href: "/journal", label: "Journal", desc: "Trade notes", icon: NotebookPen },
+];
+
+const MOBILE_TABS = [
   { href: "/dashboard", label: "Home", icon: LayoutDashboard },
   { href: "/learn", label: "Learn", icon: BookOpen },
   { href: "/trade", label: "Trade", icon: CandlestickChart },
   { href: "/portfolio", label: "Portfolio", icon: PieChart },
-  { href: "/studio", label: "Studio", icon: Layers },
-];
-
-const EXTRA_NAV = [
-  { href: "/challenges", label: "Challenges", icon: Trophy },
-  { href: "/community", label: "Community", icon: Users },
-  { href: "/journal", label: "Journal", icon: NotebookPen },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -81,6 +93,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const setTourOpen = useUiStore((s) => s.setTourOpen);
   const [tourIndex, setTourIndex] = React.useState(0);
   const [notifOpen, setNotifOpen] = React.useState(false);
+  const [moreOpen, setMoreOpen] = React.useState(false);
+  const [avatarOpen, setAvatarOpen] = React.useState(false);
+  const [mobileMoreOpen, setMobileMoreOpen] = React.useState(false);
+  const moreRef = React.useRef<HTMLDivElement | null>(null);
+  const avatarRef = React.useRef<HTMLDivElement | null>(null);
+
+  React.useEffect(() => {
+    setMoreOpen(false);
+    setAvatarOpen(false);
+    setMobileMoreOpen(false);
+  }, [pathname]);
+
+  React.useEffect(() => {
+    const onDown = (e: MouseEvent) => {
+      if (moreRef.current && !moreRef.current.contains(e.target as Node)) {
+        setMoreOpen(false);
+      }
+      if (avatarRef.current && !avatarRef.current.contains(e.target as Node)) {
+        setAvatarOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, []);
 
   const notifsQuery = useQuery<{
     notifications: Array<{
@@ -172,7 +208,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               aria-label="Main navigation"
               className="liquid-glass hidden items-center gap-0.5 rounded-full p-1 lg:flex"
             >
-              {[...NAV_ITEMS, ...EXTRA_NAV].map((item) => {
+              {CORE_NAV.map((item) => {
                 const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
                 const Icon = item.icon;
                 return (
@@ -181,31 +217,97 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     href={item.href}
                     data-tour={`nav-${item.label.toLowerCase()}`}
                     className={cn(
-                      "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-all",
+                      "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition-all",
                       active
                         ? "bg-bg-elevated text-text-primary shadow-surface"
                         : "text-text-secondary hover:text-text-primary"
                     )}
                   >
-                    <Icon className="hidden h-3.5 w-3.5 xl:block" strokeWidth={1.6} />
+                    <Icon className="h-3.5 w-3.5" strokeWidth={1.6} />
                     <span>{item.label}</span>
                   </Link>
                 );
               })}
-              {data?.user.canAccessChat || data?.user.role === "ADMIN" ? (
-                <Link
-                  href="/chat"
+
+              {/* More ▾ dropdown for Trade, Portfolio, Studio, Challenges, Community, Journal, Chat (beta) */}
+              <div ref={moreRef} className="relative">
+                <button
+                  type="button"
+                  data-tour="nav-more"
+                  onClick={() => setMoreOpen((v) => !v)}
                   className={cn(
-                    "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-all",
-                    pathname.startsWith("/chat")
+                    "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition-all",
+                    moreOpen ||
+                      MORE_NAV.some((m) => pathname.startsWith(m.href)) ||
+                      pathname.startsWith("/chat")
                       ? "bg-bg-elevated text-text-primary shadow-surface"
                       : "text-text-secondary hover:text-text-primary"
                   )}
                 >
-                  <MessageSquare className="hidden h-3.5 w-3.5 xl:block" strokeWidth={1.6} />
-                  <span>Chat (beta)</span>
-                </Link>
-              ) : null}
+                  <span>More</span>
+                  <ChevronDown
+                    className={cn(
+                      "h-3.5 w-3.5 transition-transform duration-150",
+                      moreOpen && "rotate-180"
+                    )}
+                  />
+                </button>
+
+                <AnimatePresence>
+                  {moreOpen ? (
+                    <motion.div
+                      initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -6, scale: 0.97 }}
+                      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                      className="liquid-glass absolute left-0 top-12 z-50 w-64 origin-top-left rounded-2xl border border-border-strong p-2 shadow-2xl"
+                    >
+                      <div className="space-y-0.5">
+                        {MORE_NAV.map((item) => {
+                          const active =
+                            pathname === item.href || pathname.startsWith(`${item.href}/`);
+                          const Icon = item.icon;
+                          return (
+                            <Link
+                              key={item.href}
+                              href={item.href}
+                              className={cn(
+                                "flex items-center gap-3 rounded-xl px-3 py-2 text-xs transition-colors",
+                                active
+                                  ? "bg-accent-soft text-accent"
+                                  : "text-text-secondary hover:bg-bg-subtle/70 hover:text-text-primary"
+                              )}
+                            >
+                              <Icon className="h-4 w-4 shrink-0" strokeWidth={1.6} />
+                              <div className="min-w-0">
+                                <p className="font-medium text-text-primary">{item.label}</p>
+                                <p className="text-[11px] text-text-muted">{item.desc}</p>
+                              </div>
+                            </Link>
+                          );
+                        })}
+                        {data?.user.canAccessChat || data?.user.role === "ADMIN" ? (
+                          <Link
+                            href="/chat"
+                            className={cn(
+                              "flex items-center gap-3 rounded-xl px-3 py-2 text-xs transition-colors",
+                              pathname.startsWith("/chat")
+                                ? "bg-accent-soft text-accent"
+                                : "text-text-secondary hover:bg-bg-subtle/70 hover:text-text-primary"
+                            )}
+                          >
+                            <MessageSquare className="h-4 w-4 shrink-0" strokeWidth={1.6} />
+                            <div className="min-w-0">
+                              <p className="font-medium text-text-primary">Chat (beta)</p>
+                              <p className="text-[11px] text-text-muted">Live member chat</p>
+                            </div>
+                          </Link>
+                        ) : null}
+                      </div>
+                    </motion.div>
+                  ) : null}
+                </AnimatePresence>
+              </div>
             </nav>
           </div>
 
@@ -334,46 +436,117 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </button>
           </div>
         </div>
-
-        {/* Tablet & mobile quick links for secondary areas */}
-        <div className="flex items-center gap-1.5 overflow-x-auto border-t border-border-subtle/70 px-4 py-1.5 text-xs lg:hidden">
-          {EXTRA_NAV.map((item) => {
-            const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 transition-colors",
-                  active
-                    ? "bg-accent-soft font-medium text-accent"
-                    : "text-text-secondary hover:bg-bg-subtle"
-                )}
-              >
-                <Icon className="h-3.5 w-3.5" strokeWidth={1.6} />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-          {profile ? (
-            <Link
-              href="/profile"
-              className={cn(
-                "liquid-glass ml-auto inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px]",
-                pathname === "/profile" && "text-accent"
-              )}
-            >
-              <span>{profile.currentStreak}d</span>
-              <span className="font-mono font-medium tabular-nums text-text-primary">
-                {profile.xp} XP
-              </span>
-            </Link>
-          ) : null}
-        </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 pb-10 pt-8 sm:px-6">{children}</main>
+      <main className="mx-auto max-w-7xl px-4 pb-24 pt-6 sm:px-6 lg:pb-12 lg:pt-8">{children}</main>
+
+      {/* Mobile Bottom Tab Bar */}
+      <nav
+        aria-label="Mobile bottom navigation"
+        className="liquid-glass fixed inset-x-0 bottom-0 z-40 flex items-center justify-around border-t border-border-subtle px-2 py-2 lg:hidden"
+      >
+        {MOBILE_TABS.map((item) => {
+          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                "flex flex-col items-center gap-0.5 rounded-xl px-3 py-1 text-[10px] font-medium transition-colors",
+                active ? "text-accent" : "text-text-secondary"
+              )}
+            >
+              <Icon className="h-4 w-4" strokeWidth={1.7} />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => setMobileMoreOpen(true)}
+          className={cn(
+            "flex flex-col items-center gap-0.5 rounded-xl px-3 py-1 text-[10px] font-medium transition-colors",
+            mobileMoreOpen ? "text-accent" : "text-text-secondary"
+          )}
+        >
+          <Grid2x2 className="h-4 w-4" strokeWidth={1.7} />
+          <span>More</span>
+        </button>
+      </nav>
+
+      {/* Mobile Slide-Up More Sheet */}
+      <AnimatePresence>
+        {mobileMoreOpen ? (
+          <div className="fixed inset-0 z-50 lg:hidden">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.16 }}
+              className="fixed inset-0 bg-black/50"
+              onClick={() => setMobileMoreOpen(false)}
+            />
+            <motion.div
+              initial={{ y: "100%" }}
+              animate={{ y: 0 }}
+              exit={{ y: "100%" }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              className="liquid-glass fixed inset-x-0 bottom-0 z-50 rounded-t-3xl border-t border-border-strong p-5 pb-8 shadow-2xl"
+            >
+              <div className="mb-4 flex items-center justify-between">
+                <span className="text-sm font-semibold text-text-primary">More</span>
+                <button
+                  type="button"
+                  onClick={() => setMobileMoreOpen(false)}
+                  aria-label="Close menu"
+                  className="rounded-full p-1.5 text-text-muted hover:bg-bg-subtle hover:text-text-primary"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {MORE_NAV.slice(2).map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      className="flex items-center gap-2.5 rounded-2xl border border-border-subtle bg-bg-surface/80 p-3 text-xs font-medium text-text-primary"
+                    >
+                      <Icon className="h-4 w-4 text-accent" strokeWidth={1.6} />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+                {data?.user.canAccessChat || data?.user.role === "ADMIN" ? (
+                  <Link
+                    href="/chat"
+                    className="flex items-center gap-2.5 rounded-2xl border border-border-subtle bg-bg-surface/80 p-3 text-xs font-medium text-text-primary"
+                  >
+                    <MessageSquare className="h-4 w-4 text-accent" strokeWidth={1.6} />
+                    <span>Chat (beta)</span>
+                  </Link>
+                ) : null}
+                <Link
+                  href="/profile"
+                  className="flex items-center gap-2.5 rounded-2xl border border-border-subtle bg-bg-surface/80 p-3 text-xs font-medium text-text-primary"
+                >
+                  <User className="h-4 w-4 text-accent" strokeWidth={1.6} />
+                  <span>Profile</span>
+                </Link>
+                <Link
+                  href="/settings"
+                  className="flex items-center gap-2.5 rounded-2xl border border-border-subtle bg-bg-surface/80 p-3 text-xs font-medium text-text-primary"
+                >
+                  <Settings className="h-4 w-4 text-accent" strokeWidth={1.6} />
+                  <span>Settings</span>
+                </Link>
+              </div>
+            </motion.div>
+          </div>
+        ) : null}
+      </AnimatePresence>
 
       <footer className="mx-auto max-w-7xl border-t border-border-subtle/70 px-4 pb-28 pt-6 text-xs text-text-muted sm:px-6 lg:pb-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -391,30 +564,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </div>
       </footer>
-
-      {/* Floating Frosted Mobile Dock (< 1024px) */}
-      <nav
-        aria-label="Mobile navigation"
-        className="liquid-glass fixed inset-x-3 bottom-3 z-30 flex items-center justify-around rounded-2xl py-2 shadow-floating lg:hidden"
-      >
-        {NAV_ITEMS.map((item) => {
-          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-          const Icon = item.icon;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "flex min-h-[44px] flex-col items-center justify-center gap-0.5 px-2.5 py-1 text-[11px] transition-colors",
-                active ? "font-medium text-accent" : "text-text-secondary"
-              )}
-            >
-              <Icon className="h-4 w-4" strokeWidth={1.6} />
-              <span>{item.label}</span>
-            </Link>
-          );
-        })}
-      </nav>
 
       <TutorDrawer />
 

@@ -28,27 +28,27 @@ export const TOUR_STEPS: TourStep[] = [
   {
     title: "Trade — Practise without risk",
     body: "Search Indian (NSE) companies, Nifty ETFs, and gold. Place virtual market or limit orders, set safety exits, and see how real-world fees work.",
-    target: '[data-tour="nav-trade"]',
+    target: '[data-tour="nav-more"]',
   },
   {
     title: "Portfolio — See the big picture",
     body: "Check how your virtual cash and holdings are spread out, track your profit or loss, and read simple health checks that explain your risk.",
-    target: '[data-tour="nav-portfolio"]',
+    target: '[data-tour="nav-more"]',
   },
   {
     title: "Studio — Design your ideal mix",
     body: "Answer a few quick questions about your goals and comfort with ups and downs to build a personal portfolio blueprint, then compare it with your actual trades.",
-    target: '[data-tour="nav-studio"]',
+    target: '[data-tour="nav-more"]',
   },
   {
     title: "Challenges — Test your skills",
     body: "Join weekly risk-adjusted challenges or replay famous market moments like the 2008 crash and 2020 recovery in a safe sandbox.",
-    target: '[data-tour="nav-challenges"]',
+    target: '[data-tour="nav-more"]',
   },
   {
     title: "Journal — Track your thinking",
     body: "Write down why you entered a trade and how confident you felt. Reviewing your own notes is one of the fastest ways to improve.",
-    target: '[data-tour="nav-journal"]',
+    target: '[data-tour="nav-more"]',
   },
   {
     title: "Study Guide — Instant help",
