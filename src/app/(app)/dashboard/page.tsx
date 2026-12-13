@@ -9,8 +9,6 @@ import {
   ArrowUpRight,
   BookOpen,
   CandlestickChart,
-  Clock,
-  PieChart,
   RotateCcw,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -307,7 +305,6 @@ export default function DashboardPage() {
           <div>
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-text-secondary">
-                <PieChart className="h-3.5 w-3.5 text-accent" strokeWidth={1.6} />
                 Virtual portfolio
               </span>
               <Link
@@ -397,8 +394,7 @@ export default function DashboardPage() {
           {recsQuery.data?.dailyOneMinuteLesson ? (
             <div className="max-w-xl">
               <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-wider text-accent">
-                <Clock className="h-3.5 w-3.5" strokeWidth={1.6} />
-                One-minute money lesson
+                Quick lesson
               </span>
               <h2 className="mt-1.5 text-lg font-medium tracking-tight text-text-primary">
                 {recsQuery.data.dailyOneMinuteLesson.title}
