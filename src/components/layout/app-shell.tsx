@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
@@ -107,10 +108,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     const onDown = (e: MouseEvent) => {
-      if (moreRef.current && !moreRef.current.contains(e.target as Node)) {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("[data-portal-dropdown]")) return;
+      if (moreRef.current && !moreRef.current.contains(target)) {
         setMoreOpen(false);
       }
-      if (avatarRef.current && !avatarRef.current.contains(e.target as Node)) {
+      if (avatarRef.current && !avatarRef.current.contains(target)) {
         setAvatarOpen(false);
       }
     };
@@ -251,43 +254,52 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   />
                 </button>
 
-                {moreOpen ? (
-                  <div
-                    style={{
-                      backgroundColor:
-                        theme === "dark" ? "rgba(20, 23, 29, 0.35)" : "rgba(255, 255, 255, 0.45)",
-                      backdropFilter: "blur(24px)",
-                      WebkitBackdropFilter: "blur(24px)",
-                    }}
-                    className="absolute left-0 top-11 z-50 w-64 overflow-hidden rounded-2xl border border-border-strong p-2 shadow-2xl"
-                  >
-                    <div className="space-y-0.5">
-                      {MORE_NAV.map((item) => {
-                        const active =
-                          pathname === item.href || pathname.startsWith(`${item.href}/`);
-                        const Icon = item.icon;
-                        return (
-                          <Link
-                            key={item.href}
-                            href={item.href}
-                            className={cn(
-                              "flex items-center gap-3 rounded-xl px-3 py-2 text-xs transition-colors",
-                              active
-                                ? "bg-accent-soft text-accent"
-                                : "text-text-secondary hover:bg-bg-subtle/70 hover:text-text-primary"
-                            )}
-                          >
-                            <Icon className="h-4 w-4 shrink-0" strokeWidth={1.6} />
-                            <div className="min-w-0">
-                              <p className="font-medium text-text-primary">{item.label}</p>
-                              <p className="text-[11px] text-text-muted">{item.desc}</p>
-                            </div>
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ) : null}
+                {moreOpen && typeof document !== "undefined" && moreRef.current
+                  ? createPortal(
+                      <div
+                        data-portal-dropdown
+                        style={{
+                          position: "fixed",
+                          top: `${moreRef.current.getBoundingClientRect().bottom + 8}px`,
+                          left: `${moreRef.current.getBoundingClientRect().left}px`,
+                          backgroundColor:
+                            theme === "dark"
+                              ? "rgba(20, 23, 29, 0.35)"
+                              : "rgba(255, 255, 255, 0.45)",
+                          backdropFilter: "blur(24px)",
+                          WebkitBackdropFilter: "blur(24px)",
+                        }}
+                        className="z-50 w-64 overflow-hidden rounded-2xl border border-border-strong p-2 shadow-2xl"
+                      >
+                        <div className="space-y-0.5">
+                          {MORE_NAV.map((item) => {
+                            const active =
+                              pathname === item.href || pathname.startsWith(`${item.href}/`);
+                            const Icon = item.icon;
+                            return (
+                              <Link
+                                key={item.href}
+                                href={item.href}
+                                className={cn(
+                                  "flex items-center gap-3 rounded-xl px-3 py-2 text-xs transition-colors",
+                                  active
+                                    ? "bg-accent-soft text-accent"
+                                    : "text-text-secondary hover:bg-bg-subtle/70 hover:text-text-primary"
+                                )}
+                              >
+                                <Icon className="h-4 w-4 shrink-0" strokeWidth={1.6} />
+                                <div className="min-w-0">
+                                  <p className="font-medium text-text-primary">{item.label}</p>
+                                  <p className="text-[11px] text-text-muted">{item.desc}</p>
+                                </div>
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      </div>,
+                      document.body
+                    )
+                  : null}
               </div>
 
               {data?.user.canAccessChat || data?.user.role === "ADMIN" ? (
@@ -374,89 +386,98 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   />
                 </button>
 
-                {avatarOpen ? (
-                  <div
-                    style={{
-                      backgroundColor:
-                        theme === "dark" ? "rgba(20, 23, 29, 0.35)" : "rgba(255, 255, 255, 0.45)",
-                      backdropFilter: "blur(24px)",
-                      WebkitBackdropFilter: "blur(24px)",
-                    }}
-                    className="absolute right-0 top-11 z-50 w-56 overflow-hidden rounded-2xl border border-border-strong p-2 shadow-2xl"
-                  >
-                    <div className="border-b border-border-subtle px-3 py-2">
-                      <p className="truncate text-xs font-semibold text-text-primary">
-                        {data.user.name}
-                      </p>
-                      <p className="truncate text-[11px] text-text-muted">{data.user.email}</p>
-                    </div>
-
-                    <div className="mt-1.5 space-y-0.5 text-xs">
-                      <Link
-                        href="/profile"
-                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-text-secondary transition-colors hover:bg-bg-subtle/70 hover:text-text-primary"
-                      >
-                        <User className="h-3.5 w-3.5" strokeWidth={1.6} />
-                        <span>Profile</span>
-                      </Link>
-
-                      {data.user.role === "ADMIN" ? (
-                        <Link
-                          href="/admin"
-                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-text-secondary transition-colors hover:bg-bg-subtle/70 hover:text-text-primary"
-                        >
-                          <ShieldCheck className="h-3.5 w-3.5 text-accent" strokeWidth={1.6} />
-                          <span>Admin panel</span>
-                        </Link>
-                      ) : null}
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setAvatarOpen(false);
-                          setTourIndex(0);
-                          setTourOpen(true);
+                {avatarOpen && typeof document !== "undefined" && avatarRef.current
+                  ? createPortal(
+                      <div
+                        data-portal-dropdown
+                        style={{
+                          position: "fixed",
+                          top: `${avatarRef.current.getBoundingClientRect().bottom + 8}px`,
+                          right: `${window.innerWidth - avatarRef.current.getBoundingClientRect().right}px`,
+                          backgroundColor:
+                            theme === "dark"
+                              ? "rgba(20, 23, 29, 0.35)"
+                              : "rgba(255, 255, 255, 0.45)",
+                          backdropFilter: "blur(24px)",
+                          WebkitBackdropFilter: "blur(24px)",
                         }}
-                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-text-secondary transition-colors hover:bg-bg-subtle/70 hover:text-text-primary"
+                        className="z-50 w-56 overflow-hidden rounded-2xl border border-border-strong p-2 shadow-2xl"
                       >
-                        <Compass className="h-3.5 w-3.5" strokeWidth={1.6} />
-                        <span>Guided tour</span>
-                      </button>
+                        <div className="border-b border-border-subtle px-3 py-2">
+                          <p className="truncate text-xs font-semibold text-text-primary">
+                            {data.user.name}
+                          </p>
+                          <p className="truncate text-[11px] text-text-muted">{data.user.email}</p>
+                        </div>
 
-                      <button
-                        type="button"
-                        onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-text-secondary transition-colors hover:bg-bg-subtle/70 hover:text-text-primary"
-                      >
-                        {theme === "dark" ? (
-                          <Sun className="h-3.5 w-3.5" strokeWidth={1.6} />
-                        ) : (
-                          <Moon className="h-3.5 w-3.5" strokeWidth={1.6} />
-                        )}
-                        <span>{theme === "dark" ? "Light mode" : "Dark mode"}</span>
-                      </button>
+                        <div className="mt-1.5 space-y-0.5 text-xs">
+                          <Link
+                            href="/profile"
+                            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-text-secondary transition-colors hover:bg-bg-subtle/70 hover:text-text-primary"
+                          >
+                            <User className="h-3.5 w-3.5" strokeWidth={1.6} />
+                            <span>Profile</span>
+                          </Link>
 
-                      <Link
-                        href="/settings"
-                        className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-text-secondary transition-colors hover:bg-bg-subtle/70 hover:text-text-primary"
-                      >
-                        <Settings className="h-3.5 w-3.5" strokeWidth={1.6} />
-                        <span>Settings</span>
-                      </Link>
+                          {data.user.role === "ADMIN" ? (
+                            <Link
+                              href="/admin"
+                              className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-text-secondary transition-colors hover:bg-bg-subtle/70 hover:text-text-primary"
+                            >
+                              <ShieldCheck className="h-3.5 w-3.5 text-accent" strokeWidth={1.6} />
+                              <span>Admin panel</span>
+                            </Link>
+                          ) : null}
 
-                      <div className="my-1 border-t border-border-subtle" />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setAvatarOpen(false);
+                              setTourIndex(0);
+                              setTourOpen(true);
+                            }}
+                            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-text-secondary transition-colors hover:bg-bg-subtle/70 hover:text-text-primary"
+                          >
+                            <Compass className="h-3.5 w-3.5" strokeWidth={1.6} />
+                            <span>Guided tour</span>
+                          </button>
 
-                      <button
-                        type="button"
-                        onClick={handleLogout}
-                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-loss transition-colors hover:bg-bg-subtle/70"
-                      >
-                        <LogOut className="h-3.5 w-3.5" strokeWidth={1.6} />
-                        <span>Sign out</span>
-                      </button>
-                    </div>
-                  </div>
-                ) : null}
+                          <button
+                            type="button"
+                            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-text-secondary transition-colors hover:bg-bg-subtle/70 hover:text-text-primary"
+                          >
+                            {theme === "dark" ? (
+                              <Sun className="h-3.5 w-3.5" strokeWidth={1.6} />
+                            ) : (
+                              <Moon className="h-3.5 w-3.5" strokeWidth={1.6} />
+                            )}
+                            <span>{theme === "dark" ? "Light mode" : "Dark mode"}</span>
+                          </button>
+
+                          <Link
+                            href="/settings"
+                            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-text-secondary transition-colors hover:bg-bg-subtle/70 hover:text-text-primary"
+                          >
+                            <Settings className="h-3.5 w-3.5" strokeWidth={1.6} />
+                            <span>Settings</span>
+                          </Link>
+
+                          <div className="my-1 border-t border-border-subtle" />
+
+                          <button
+                            type="button"
+                            onClick={handleLogout}
+                            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-loss transition-colors hover:bg-bg-subtle/70"
+                          >
+                            <LogOut className="h-3.5 w-3.5" strokeWidth={1.6} />
+                            <span>Sign out</span>
+                          </button>
+                        </div>
+                      </div>,
+                      document.body
+                    )
+                  : null}
               </div>
             ) : null}
           </div>
