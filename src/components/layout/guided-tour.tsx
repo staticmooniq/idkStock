@@ -131,9 +131,9 @@ export function GuidedTour({ open, stepIndex, onStepChange, onFinish }: GuidedTo
 
   return (
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={step.title}>
-      {/* Backdrop */}
+      {/* Backdrop (no blur so the page stays crisp and readable) */}
       <div
-        className="fixed inset-0 bg-black/65 backdrop-blur-[2px] transition-opacity"
+        className="fixed inset-0 bg-black/30 transition-opacity"
         onClick={onFinish}
       />
 
