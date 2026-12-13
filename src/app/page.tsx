@@ -126,12 +126,14 @@ export default function LandingPage() {
 
   useEffect(() => {
     let active = true;
+    if (typeof document !== "undefined" && document.cookie.includes("idkstock_logged_in=1")) {
+      setIsLoggedIn(true);
+    }
     fetch("/api/auth/me")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (active && d?.user) {
-          setIsLoggedIn(true);
-        }
+        if (!active) return;
+        setIsLoggedIn(Boolean(d?.user));
       })
       .catch(() => undefined);
     return () => {

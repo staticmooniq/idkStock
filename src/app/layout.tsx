@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Instrument_Serif, Inter_Tight, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
+import { CookieConsent } from "@/components/cookie-consent";
 import { BRAND } from "@/lib/brand";
 
 const interTight = Inter_Tight({
@@ -66,7 +67,10 @@ export default function RootLayout({
       </head>
       <body className="font-sans antialiased">
         <div className="page-grain" aria-hidden="true" />
-        <Providers>{children}</Providers>
+        <Providers>
+          {children}
+          <CookieConsent />
+        </Providers>
       </body>
     </html>
   );

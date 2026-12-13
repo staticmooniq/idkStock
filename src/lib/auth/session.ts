@@ -71,6 +71,13 @@ export async function createSession(userId: string, req?: NextRequest): Promise<
     path: "/",
     expires: expiresAt,
   });
+  cookieStore.set("idkstock_logged_in", "1", {
+    httpOnly: false,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    expires: expiresAt,
+  });
 
   return rawToken;
 }
@@ -83,6 +90,7 @@ export async function destroyCurrentSession(): Promise<void> {
     await prisma.session.deleteMany({ where: { tokenHash } }).catch(() => undefined);
   }
   cookieStore.delete(SESSION_COOKIE_NAME);
+  cookieStore.delete("idkstock_logged_in");
 }
 
 export async function getCurrentUser() {
