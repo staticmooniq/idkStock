@@ -144,7 +144,7 @@ export default function LandingPage() {
 
       {/* Floating 3-Column Pill Navigation Header */}
       <header className="sticky top-0 z-40 px-4 pt-4 sm:px-6">
-        <div className="mx-auto grid max-w-6xl grid-cols-[auto_1fr_auto] items-center gap-3">
+        <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-3">
           {/* Left: Geometric mark + idkStock brand */}
           <Link
             href="/"
@@ -166,7 +166,7 @@ export default function LandingPage() {
           {/* Center: Floating glass pill nav (desktop) */}
           <nav
             aria-label="Primary sections"
-            className="liquid-glass hidden h-11 items-center gap-1 justify-self-center rounded-full px-2 text-xs font-medium text-text-secondary shadow-surface md:inline-flex"
+            className="liquid-glass hidden h-11 items-center gap-1 rounded-full px-2 text-xs font-medium text-text-secondary shadow-surface md:absolute md:left-1/2 md:inline-flex md:-translate-x-1/2"
           >
             <a
               href="#loop"
@@ -194,15 +194,9 @@ export default function LandingPage() {
             </Link>
           </nav>
 
-          {/* Right: Auth CTAs (cleanly balanced with left brand) */}
+          {/* Right: Auth CTAs */}
           <div className="flex items-center justify-end gap-2">
-            {isLoggedIn ? (
-              <Link href="/dashboard" className="hidden sm:inline-flex">
-                <Button size="sm" variant="chrome">
-                  Dashboard
-                </Button>
-              </Link>
-            ) : (
+            {!isLoggedIn ? (
               <>
                 <Link
                   href="/auth/login"
@@ -216,7 +210,7 @@ export default function LandingPage() {
                   </Button>
                 </Link>
               </>
-            )}
+            ) : null}
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
