@@ -255,9 +255,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <div
                     style={{
                       backgroundColor:
-                        theme === "dark" ? "rgba(20, 23, 29, 0.88)" : "rgba(250, 250, 248, 0.92)",
-                      backdropFilter: "blur(16px)",
-                      WebkitBackdropFilter: "blur(16px)",
+                        theme === "dark" ? "rgba(20, 23, 29, 0.35)" : "rgba(255, 255, 255, 0.45)",
+                      backdropFilter: "blur(24px)",
+                      WebkitBackdropFilter: "blur(24px)",
                     }}
                     className="absolute left-0 top-11 z-50 w-64 overflow-hidden rounded-2xl border border-border-strong p-2 shadow-2xl"
                   >
@@ -378,9 +378,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <div
                     style={{
                       backgroundColor:
-                        theme === "dark" ? "rgba(20, 23, 29, 0.88)" : "rgba(250, 250, 248, 0.92)",
-                      backdropFilter: "blur(16px)",
-                      WebkitBackdropFilter: "blur(16px)",
+                        theme === "dark" ? "rgba(20, 23, 29, 0.35)" : "rgba(255, 255, 255, 0.45)",
+                      backdropFilter: "blur(24px)",
+                      WebkitBackdropFilter: "blur(24px)",
                     }}
                     className="absolute right-0 top-11 z-50 w-56 overflow-hidden rounded-2xl border border-border-strong p-2 shadow-2xl"
                   >
