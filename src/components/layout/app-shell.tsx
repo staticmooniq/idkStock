@@ -13,6 +13,7 @@ import {
   LayoutDashboard,
   LogOut,
   MessageCircleQuestion,
+  MessageSquare,
   Moon,
   NotebookPen,
   PieChart,
@@ -38,7 +39,9 @@ interface MeResponse {
     id: string;
     name: string;
     email: string;
+    avatarUrl?: string | null;
     role: string;
+    canAccessChat?: boolean;
     unreadNotificationsCount?: number;
     defaultPortfolioId: string | null;
     profile: {
@@ -189,23 +192,54 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </Link>
                 );
               })}
+              {data?.user.canAccessChat || data?.user.role === "ADMIN" ? (
+                <Link
+                  href="/chat"
+                  className={cn(
+                    "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-all",
+                    pathname.startsWith("/chat")
+                      ? "bg-bg-elevated text-text-primary shadow-surface"
+                      : "text-text-secondary hover:text-text-primary"
+                  )}
+                >
+                  <MessageSquare className="hidden h-3.5 w-3.5 xl:block" strokeWidth={1.6} />
+                  <span>Chat (beta)</span>
+                </Link>
+              ) : null}
             </nav>
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
-            {profile ? (
+            {data?.user ? (
               <Link
                 href="/profile"
-                className="liquid-glass hidden shrink-0 items-center gap-2.5 whitespace-nowrap rounded-full px-3 py-1 text-xs transition-colors hover:bg-bg-elevated 2xl:flex"
+                title="Profile"
+                className="liquid-glass inline-flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-full pl-1.5 pr-2.5 text-xs transition-colors hover:bg-bg-elevated sm:h-9"
               >
-                <span className="inline-flex items-center gap-1 font-mono tabular-nums text-text-secondary">
-                  <Flame className="h-3.5 w-3.5 text-accent" strokeWidth={1.6} />
-                  {profile.currentStreak}d
+                <span className="h-6 w-6 shrink-0 overflow-hidden rounded-full border border-border-subtle bg-bg-elevated">
+                  {data.user.avatarUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={data.user.avatarUrl}
+                      alt={data.user.name}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-full w-full items-center justify-center text-[10px] font-semibold text-accent">
+                      {data.user.name.slice(0, 1).toUpperCase()}
+                    </span>
+                  )}
                 </span>
-                <span className="h-3 w-px bg-border-subtle" />
-                <span className="font-mono font-medium tabular-nums text-text-primary">
-                  {profile.xp} XP
-                </span>
+                {profile ? (
+                  <span className="hidden items-center gap-2 font-mono tabular-nums text-text-secondary 2xl:inline-flex">
+                    <span className="inline-flex items-center gap-1">
+                      <Flame className="h-3.5 w-3.5 text-accent" strokeWidth={1.6} />
+                      {profile.currentStreak}d
+                    </span>
+                    <span className="h-3 w-px bg-border-subtle" />
+                    <span className="font-medium text-text-primary">{profile.xp} XP</span>
+                  </span>
+                ) : null}
               </Link>
             ) : null}
 

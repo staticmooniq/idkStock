@@ -23,7 +23,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { LessonInteractiveWidget } from "@/components/lesson/interactive-widgets";
 import { CreativeLessonPanel } from "@/components/lesson/creative-lesson-views";
-import { LessonDiscussions } from "@/components/lesson/lesson-discussions";
 import { LessonScrollMeter, SuccessCheck } from "@/components/motion/primitives";
 import { useUiStore } from "@/stores/ui-store";
 
@@ -621,9 +620,6 @@ export default function LessonPage() {
             </Link>
           ) : null}
         </div>
-
-        {/* Lesson Discussions */}
-        <LessonDiscussions slug={lesson.slug} />
       </article>
     </div>
   );

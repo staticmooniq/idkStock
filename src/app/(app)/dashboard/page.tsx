@@ -225,7 +225,7 @@ export default function DashboardPage() {
           <div>
             <div className="flex items-center justify-between">
               <span className="font-mono text-[11px] uppercase tracking-wider text-accent">
-                Recommended for you
+                Pick up where you left off
               </span>
               <Link
                 href="/learn"

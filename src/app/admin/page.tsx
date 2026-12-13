@@ -71,6 +71,7 @@ interface AdminUser {
   name: string;
   email: string;
   role: "LEARNER" | "ADMIN";
+  canAccessChat?: boolean;
   profile: { xp: number; currentStreak: number; collegeOrGroup: string | null } | null;
   _count: { portfolios: number; lessonProgress: number };
 }
@@ -264,6 +265,18 @@ export default function AdminPage() {
       body: JSON.stringify({
         userId: u.id,
         role: u.role === "ADMIN" ? "LEARNER" : "ADMIN",
+      }),
+    });
+    queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+  }
+
+  async function toggleChatAccess(u: AdminUser) {
+    await fetch("/api/admin/users", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        userId: u.id,
+        canAccessChat: !u.canAccessChat,
       }),
     });
     queryClient.invalidateQueries({ queryKey: ["admin-users"] });
@@ -644,9 +657,23 @@ export default function AdminPage() {
                     <Badge tone={u.role === "ADMIN" ? "accent" : "neutral"}>{u.role}</Badge>
                   </td>
                   <td className="py-3 text-right">
-                    <Button size="sm" variant="ghost" onClick={() => toggleUserRole(u)}>
-                      Toggle role
-                    </Button>
+                    <div className="flex items-center justify-end gap-2">
+                      <Button
+                        size="sm"
+                        variant={u.canAccessChat || u.role === "ADMIN" ? "secondary" : "ghost"}
+                        onClick={() => toggleChatAccess(u)}
+                        disabled={u.role === "ADMIN"}
+                      >
+                        {u.role === "ADMIN"
+                          ? "Chat: Admin"
+                          : u.canAccessChat
+                            ? "Remove Chat"
+                            : "Add to Chat"}
+                      </Button>
+                      <Button size="sm" variant="ghost" onClick={() => toggleUserRole(u)}>
+                        Toggle role
+                      </Button>
+                    </div>
                   </td>
                 </tr>
               ))}

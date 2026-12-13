@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Award, Flame } from "lucide-react";
+import { Award, Camera, Flame, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -11,9 +11,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export default function ProfilePage() {
   const queryClient = useQueryClient();
+  const [name, setName] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [isPublic, setIsPublic] = useState(false);
   const [bio, setBio] = useState("");
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const meQuery = useQuery({
     queryKey: ["me"],
@@ -34,23 +38,65 @@ export default function ProfilePage() {
   });
 
   useEffect(() => {
+    if (meQuery.data?.user) {
+      setName(meQuery.data.user.name ?? "");
+      setAvatarUrl(meQuery.data.user.avatarUrl ?? null);
+    }
     if (meQuery.data?.user?.profile) {
       setIsPublic(Boolean(meQuery.data.user.profile.isPublicProfile));
       setBio(meQuery.data.user.profile.bio ?? "");
     }
   }, [meQuery.data]);
 
+  function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const size = 160;
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        setAvatarUrl(canvas.toDataURL("image/jpeg", 0.82));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  }
+
   async function saveProfile(e: React.FormEvent) {
     e.preventDefault();
     setSavedMsg(null);
-    const res = await fetch("/api/settings", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ isPublicProfile: isPublic, bio }),
-    });
-    if (res.ok) {
-      setSavedMsg("Profile settings updated.");
-      queryClient.invalidateQueries({ queryKey: ["me"] });
+    setSaving(true);
+    try {
+      const [profileRes, settingsRes] = await Promise.all([
+        fetch("/api/profile", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: name.trim(), avatarUrl }),
+        }),
+        fetch("/api/settings", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ isPublicProfile: isPublic, bio }),
+        }),
+      ]);
+      if (profileRes.ok && settingsRes.ok) {
+        setSavedMsg("Profile updated.");
+        queryClient.invalidateQueries({ queryKey: ["me"] });
+      } else {
+        setSavedMsg("Could not save changes. Check your name and try again.");
+      }
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -74,10 +120,49 @@ export default function ProfilePage() {
   return (
     <div className="mx-auto max-w-3xl space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-subtle pb-6">
-        <div>
-          <h1 className="mt-2 text-3xl font-medium tracking-[-0.04em] text-text-primary">
-            {user?.name}
-          </h1>
+        <div className="flex items-center gap-4">
+          <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border border-border-strong bg-bg-elevated">
+            {avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={avatarUrl} alt={user?.name ?? "Profile"} className="h-full w-full object-cover" />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center text-lg font-semibold text-accent">
+                {(user?.name ?? "U").slice(0, 1).toUpperCase()}
+              </div>
+            )}
+          </div>
+          <div>
+            <h1 className="text-3xl font-medium tracking-[-0.04em] text-text-primary">
+              {user?.name}
+            </h1>
+            <div className="mt-1.5 flex items-center gap-2">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handleAvatarChange}
+                className="hidden"
+              />
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle bg-bg-surface px-3 py-1 text-xs font-medium text-text-secondary transition-colors hover:border-border-strong hover:text-text-primary"
+              >
+                <Camera className="h-3.5 w-3.5" />
+                Upload photo
+              </button>
+              {avatarUrl ? (
+                <button
+                  type="button"
+                  onClick={() => setAvatarUrl(null)}
+                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs text-text-muted transition-colors hover:text-loss"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  Remove
+                </button>
+              ) : null}
+            </div>
+          </div>
           <p className="mt-1 font-mono text-xs text-text-muted">
             {user?.email} ·{" "}
             {user?.profile?.skillLevel === "SOME_KNOWLEDGE" ? "Some knowledge" : "Beginner path"}
@@ -128,7 +213,20 @@ export default function ProfilePage() {
         onSubmit={saveProfile}
         className="liquid-glass space-y-4 rounded-2xl p-6 text-xs shadow-surface"
       >
-        <h2 className="text-sm font-semibold text-text-primary">Community visibility</h2>
+        <h2 className="text-sm font-semibold text-text-primary">Profile &amp; visibility</h2>
+
+        <label className="block text-text-secondary">
+          Display name
+          <Input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Your name"
+            className="mt-1"
+            minLength={2}
+            maxLength={50}
+            required
+          />
+        </label>
         <label className="flex cursor-pointer items-center justify-between gap-4">
           <span className="text-text-secondary">
             Make my profile visible in Community (shows name, XP, streak, and badges — never your
@@ -154,8 +252,8 @@ export default function ProfilePage() {
 
         {savedMsg ? <p className="text-gain">{savedMsg}</p> : null}
 
-        <Button type="submit" size="sm">
-          Save profile
+        <Button type="submit" size="sm" disabled={saving}>
+          {saving ? "Saving..." : "Save profile"}
         </Button>
       </form>
     </div>

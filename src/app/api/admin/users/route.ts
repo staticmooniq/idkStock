@@ -7,7 +7,8 @@ import { jsonError, jsonOk, serverError } from "@/lib/api-response";
 
 const roleSchema = z.object({
   userId: z.string().min(1),
-  role: z.enum(["LEARNER", "ADMIN"]),
+  role: z.enum(["LEARNER", "ADMIN"]).optional(),
+  canAccessChat: z.boolean().optional(),
 });
 
 export async function GET() {
@@ -23,6 +24,7 @@ export async function GET() {
         name: true,
         email: true,
         role: true,
+        canAccessChat: true,
         createdAt: true,
         profile: {
           select: {
@@ -54,14 +56,18 @@ export async function PATCH(req: NextRequest) {
     const parsed = roleSchema.safeParse(body);
     if (!parsed.success) return jsonError("Invalid role update.", 400);
 
-    if (parsed.data.userId === admin.id && parsed.data.role !== "ADMIN") {
+    if (parsed.data.role !== undefined && parsed.data.userId === admin.id && parsed.data.role !== "ADMIN") {
       return jsonError("You cannot remove your own admin role while signed in.", 400);
     }
 
+    const updateData: { role?: "LEARNER" | "ADMIN"; canAccessChat?: boolean } = {};
+    if (parsed.data.role !== undefined) updateData.role = parsed.data.role;
+    if (parsed.data.canAccessChat !== undefined) updateData.canAccessChat = parsed.data.canAccessChat;
+
     const updated = await prisma.user.update({
       where: { id: parsed.data.userId },
-      data: { role: parsed.data.role },
-      select: { id: true, role: true },
+      data: updateData,
+      select: { id: true, role: true, canAccessChat: true },
     });
 
     await prisma.auditLog.create({

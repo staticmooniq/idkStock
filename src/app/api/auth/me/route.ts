@@ -25,7 +25,9 @@ export async function GET() {
         id: user.id,
         name: user.name,
         email: user.email,
+        avatarUrl: user.avatarUrl ?? null,
         role: user.role,
+        canAccessChat: Boolean(user.canAccessChat || user.role === "ADMIN"),
         unlocks,
         unreadNotificationsCount: unreadCount,
         profile: user.profile
