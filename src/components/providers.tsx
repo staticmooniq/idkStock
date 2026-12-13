@@ -27,6 +27,78 @@ export function Providers({ children }: { children: React.ReactNode }) {
   const smoothMotion = useUiStore((s) => s.smoothMotion);
   const setSmoothMotion = useUiStore((s) => s.setSmoothMotion);
 
+  // Persist & hydrate key read-only queries in localStorage for instant reloads
+  useEffect(() => {
+    const CACHE_KEY = "idkstock_query_cache";
+    const MAX_AGE_MS = 5 * 60_000;
+    const PERSIST_KEYS = new Set(["me", "tracks", "dashboard"]);
+
+    try {
+      const isLoggedIn = document.cookie.includes("idkstock_logged_in=1");
+      if (!isLoggedIn) {
+        window.localStorage.removeItem(CACHE_KEY);
+        return;
+      }
+
+      const raw = window.localStorage.getItem(CACHE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as {
+          ts: number;
+          entries: Array<{ key: unknown[]; data: unknown; dataUpdatedAt: number }>;
+        };
+        if (Date.now() - parsed.ts < MAX_AGE_MS && Array.isArray(parsed.entries)) {
+          for (const entry of parsed.entries) {
+            queryClient.setQueryData(entry.key, entry.data, {
+              updatedAt: entry.dataUpdatedAt,
+            });
+          }
+        }
+      }
+    } catch {
+      // Ignore storage/parse errors
+    }
+
+    let saveTimer: number | undefined;
+    const unsubscribe = queryClient.getQueryCache().subscribe(() => {
+      if (saveTimer !== undefined) window.clearTimeout(saveTimer);
+      saveTimer = window.setTimeout(() => {
+        try {
+          if (!document.cookie.includes("idkstock_logged_in=1")) {
+            window.localStorage.removeItem(CACHE_KEY);
+            return;
+          }
+          const entries = queryClient
+            .getQueryCache()
+            .getAll()
+            .filter(
+              (q) =>
+                q.state.status === "success" &&
+                q.state.data !== undefined &&
+                Array.isArray(q.queryKey) &&
+                typeof q.queryKey[0] === "string" &&
+                PERSIST_KEYS.has(q.queryKey[0])
+            )
+            .map((q) => ({
+              key: q.queryKey,
+              data: q.state.data,
+              dataUpdatedAt: q.state.dataUpdatedAt,
+            }));
+          window.localStorage.setItem(
+            CACHE_KEY,
+            JSON.stringify({ ts: Date.now(), entries })
+          );
+        } catch {
+          // Ignore quota errors
+        }
+      }, 400);
+    });
+
+    return () => {
+      if (saveTimer !== undefined) window.clearTimeout(saveTimer);
+      unsubscribe();
+    };
+  }, [queryClient]);
+
   // Sync theme & accent attributes on <html> and restore saved preferences
   useEffect(() => {
     const saved = window.localStorage.getItem("idkstock_theme");
