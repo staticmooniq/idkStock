@@ -112,7 +112,7 @@ export function TutorDrawer() {
             exit={{ x: "100%" }}
             transition={{ duration: 0.42, ease: [0.32, 0.72, 0, 1] }}
             aria-label="Plain-language Study Guide"
-            className="glass-modal liquid-glass fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col shadow-floating"
+            className="glass-modal fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-border-subtle shadow-floating"
           >
             <div className="flex items-center justify-between border-b border-border-subtle px-5 py-4">
               <div className="flex items-center gap-3">
