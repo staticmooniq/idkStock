@@ -258,7 +258,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -6, scale: 0.97 }}
                       transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                      className="liquid-glass absolute left-0 top-12 z-50 w-64 origin-top-left rounded-2xl border border-border-strong p-2 shadow-2xl"
+                      className="absolute left-0 top-11 z-50 w-64 origin-top-left overflow-hidden rounded-2xl border border-border-strong bg-bg-surface/95 p-2 shadow-2xl backdrop-blur-md"
                     >
                       <div className="space-y-0.5">
                         {MORE_NAV.map((item) => {
@@ -307,54 +307,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </nav>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1.5">
-            {data?.user ? (
-              <Link
-                href="/profile"
-                title="Profile"
-                className="liquid-glass inline-flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-full pl-1.5 pr-2.5 text-xs transition-colors hover:bg-bg-elevated sm:h-9"
-              >
-                <span className="h-6 w-6 shrink-0 overflow-hidden rounded-full border border-border-subtle bg-bg-elevated">
-                  {data.user.avatarUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={data.user.avatarUrl}
-                      alt={data.user.name}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <span className="flex h-full w-full items-center justify-center text-[10px] font-semibold text-accent">
-                      {data.user.name.slice(0, 1).toUpperCase()}
-                    </span>
-                  )}
-                </span>
-                {profile ? (
-                  <span className="hidden items-center gap-2 font-mono tabular-nums text-text-secondary 2xl:inline-flex">
-                    <span className="inline-flex items-center gap-1">
-                      <Flame className="h-3.5 w-3.5 text-accent" strokeWidth={1.6} />
-                      {profile.currentStreak}d
-                    </span>
-                    <span className="h-3 w-px bg-border-subtle" />
-                    <span className="font-medium text-text-primary">{profile.xp} XP</span>
-                  </span>
-                ) : null}
-              </Link>
-            ) : null}
-
-            {data?.user.role === "ADMIN" ? (
-              <Link
-                href="/admin"
-                aria-label="Admin panel"
-                className={cn(
-                  "liquid-glass inline-flex h-8 w-8 shrink-0 items-center justify-center gap-1.5 rounded-full text-xs font-medium text-text-secondary transition-colors hover:text-text-primary sm:h-9 sm:w-auto sm:px-3",
-                  pathname.startsWith("/admin") && "text-accent"
-                )}
-              >
-                <ShieldCheck className="h-4 w-4" strokeWidth={1.6} />
-                <span className="hidden xl:inline">Admin</span>
-              </Link>
-            ) : null}
-
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={() => setNotifOpen(true)}
@@ -380,56 +333,132 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <span className="hidden whitespace-nowrap sm:inline">Study Guide</span>
             </Button>
 
-            <button
-              type="button"
-              onClick={() => {
-                setTourIndex(0);
-                setTourOpen(true);
-              }}
-              aria-label="Replay guided tour"
-              title="Guided tour"
-              className="liquid-glass hidden h-9 w-9 shrink-0 items-center justify-center rounded-full text-text-secondary transition-colors hover:text-text-primary sm:inline-flex"
-            >
-              <Compass className="h-4 w-4" strokeWidth={1.6} />
-            </button>
+            {data?.user ? (
+              <div ref={avatarRef} className="relative">
+                <button
+                  type="button"
+                  data-tour="btn-settings"
+                  onClick={() => setAvatarOpen((v) => !v)}
+                  aria-label="Account menu"
+                  className="liquid-glass inline-flex h-8 shrink-0 items-center gap-2 whitespace-nowrap rounded-full pl-1.5 pr-2.5 text-xs transition-colors hover:bg-bg-elevated sm:h-9"
+                >
+                  <span className="h-6 w-6 shrink-0 overflow-hidden rounded-full border border-border-subtle bg-bg-elevated">
+                    {data.user.avatarUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={data.user.avatarUrl}
+                        alt={data.user.name}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <span className="flex h-full w-full items-center justify-center text-[10px] font-semibold text-accent">
+                        {data.user.name.slice(0, 1).toUpperCase()}
+                      </span>
+                    )}
+                  </span>
+                  {profile ? (
+                    <span className="hidden items-center gap-2 font-mono tabular-nums text-text-secondary xl:inline-flex">
+                      <span className="inline-flex items-center gap-1">
+                        <Flame className="h-3.5 w-3.5 text-accent" strokeWidth={1.6} />
+                        {profile.currentStreak}d
+                      </span>
+                      <span className="h-3 w-px bg-border-subtle" />
+                      <span className="font-medium text-text-primary">{profile.xp} XP</span>
+                    </span>
+                  ) : null}
+                  <ChevronDown
+                    className={cn(
+                      "h-3.5 w-3.5 text-text-muted transition-transform duration-150",
+                      avatarOpen && "rotate-180"
+                    )}
+                  />
+                </button>
 
-            <AccentSwitcher className="hidden rounded-full 2xl:inline-flex" />
+                <AnimatePresence>
+                  {avatarOpen ? (
+                    <motion.div
+                      initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -6, scale: 0.97 }}
+                      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute right-0 top-11 z-50 w-56 origin-top-right overflow-hidden rounded-2xl border border-border-strong bg-bg-surface/95 p-2 shadow-2xl backdrop-blur-md"
+                    >
+                      <div className="border-b border-border-subtle px-3 py-2">
+                        <p className="truncate text-xs font-semibold text-text-primary">
+                          {data.user.name}
+                        </p>
+                        <p className="truncate text-[11px] text-text-muted">{data.user.email}</p>
+                      </div>
 
-            <button
-              type="button"
-              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-              aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-              className="liquid-glass inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-text-secondary transition-colors hover:text-text-primary sm:h-9 sm:w-9"
-            >
-              {theme === "dark" ? (
-                <Sun className="h-4 w-4" strokeWidth={1.6} />
-              ) : (
-                <Moon className="h-4 w-4" strokeWidth={1.6} />
-              )}
-            </button>
+                      <div className="mt-1.5 space-y-0.5 text-xs">
+                        <Link
+                          href="/profile"
+                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-text-secondary transition-colors hover:bg-bg-subtle/70 hover:text-text-primary"
+                        >
+                          <User className="h-3.5 w-3.5" strokeWidth={1.6} />
+                          <span>Profile</span>
+                        </Link>
 
-            <Link
-              href="/settings"
-              data-tour="btn-settings"
-              aria-label="Settings"
-              title="Settings"
-              className={cn(
-                "liquid-glass inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-text-secondary transition-colors hover:text-text-primary sm:h-9 sm:w-9",
-                pathname === "/settings" && "text-text-primary"
-              )}
-            >
-              <Settings className="h-4 w-4" strokeWidth={1.6} />
-            </Link>
+                        {data.user.role === "ADMIN" ? (
+                          <Link
+                            href="/admin"
+                            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-text-secondary transition-colors hover:bg-bg-subtle/70 hover:text-text-primary"
+                          >
+                            <ShieldCheck className="h-3.5 w-3.5 text-accent" strokeWidth={1.6} />
+                            <span>Admin panel</span>
+                          </Link>
+                        ) : null}
 
-            <button
-              type="button"
-              onClick={handleLogout}
-              aria-label="Sign out"
-              title="Sign out"
-              className="liquid-glass inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-text-secondary transition-colors hover:text-text-primary sm:h-9 sm:w-9"
-            >
-              <LogOut className="h-4 w-4" strokeWidth={1.6} />
-            </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAvatarOpen(false);
+                            setTourIndex(0);
+                            setTourOpen(true);
+                          }}
+                          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-text-secondary transition-colors hover:bg-bg-subtle/70 hover:text-text-primary"
+                        >
+                          <Compass className="h-3.5 w-3.5" strokeWidth={1.6} />
+                          <span>Guided tour</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-text-secondary transition-colors hover:bg-bg-subtle/70 hover:text-text-primary"
+                        >
+                          {theme === "dark" ? (
+                            <Sun className="h-3.5 w-3.5" strokeWidth={1.6} />
+                          ) : (
+                            <Moon className="h-3.5 w-3.5" strokeWidth={1.6} />
+                          )}
+                          <span>{theme === "dark" ? "Light mode" : "Dark mode"}</span>
+                        </button>
+
+                        <Link
+                          href="/settings"
+                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-text-secondary transition-colors hover:bg-bg-subtle/70 hover:text-text-primary"
+                        >
+                          <Settings className="h-3.5 w-3.5" strokeWidth={1.6} />
+                          <span>Settings</span>
+                        </Link>
+
+                        <div className="my-1 border-t border-border-subtle" />
+
+                        <button
+                          type="button"
+                          onClick={handleLogout}
+                          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-loss transition-colors hover:bg-bg-subtle/70"
+                        >
+                          <LogOut className="h-3.5 w-3.5" strokeWidth={1.6} />
+                          <span>Sign out</span>
+                        </button>
+                      </div>
+                    </motion.div>
+                  ) : null}
+                </AnimatePresence>
+              </div>
+            ) : null}
           </div>
         </div>
       </header>
