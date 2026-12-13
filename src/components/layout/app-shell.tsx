@@ -573,7 +573,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         ) : null}
       </AnimatePresence>
 
-      <footer className="mx-auto max-w-7xl border-t border-border-subtle/70 px-4 pb-28 pt-6 text-xs text-text-muted sm:px-6 lg:pb-10">
+      <footer className="mx-auto hidden max-w-7xl border-t border-border-subtle/70 px-4 pb-10 pt-6 text-xs text-text-muted sm:px-6 lg:block">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span>{BRAND.name}</span>
           <div className="flex flex-wrap items-center gap-5">

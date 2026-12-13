@@ -119,7 +119,7 @@ export default function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border-subtle pb-6">
+      <div className="flex flex-col gap-4 border-b border-border-subtle pb-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
           <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border border-border-strong bg-bg-elevated">
             {avatarUrl ? (
@@ -131,11 +131,15 @@ export default function ProfilePage() {
               </div>
             )}
           </div>
-          <div>
-            <h1 className="text-3xl font-medium tracking-[-0.04em] text-text-primary">
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-2xl font-medium tracking-[-0.04em] text-text-primary sm:text-3xl">
               {user?.name}
             </h1>
-            <div className="mt-1.5 flex items-center gap-2">
+            <p className="mt-0.5 truncate font-mono text-xs text-text-muted">
+              {user?.email} ·{" "}
+              {user?.profile?.skillLevel === "SOME_KNOWLEDGE" ? "Some knowledge" : "Beginner path"}
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -163,10 +167,6 @@ export default function ProfilePage() {
               ) : null}
             </div>
           </div>
-          <p className="mt-1 font-mono text-xs text-text-muted">
-            {user?.email} ·{" "}
-            {user?.profile?.skillLevel === "SOME_KNOWLEDGE" ? "Some knowledge" : "Beginner path"}
-          </p>
         </div>
 
         <div className="flex items-center gap-3">
