@@ -27,6 +27,7 @@ import { cn } from "@/lib/utils";
 import { useUiStore } from "@/stores/ui-store";
 import { Button } from "@/components/ui/button";
 import { AccentSwitcher } from "@/components/ui/accent-switcher";
+import { GuidedTour } from "@/components/layout/guided-tour";
 import { Modal } from "@/components/ui/modal";
 import { ScrollProgressBar } from "@/components/motion/primitives";
 import { TutorDrawer } from "@/components/tutor/tutor-drawer";
@@ -63,21 +64,6 @@ const EXTRA_NAV = [
   { href: "/challenges", label: "Challenges", icon: Trophy },
   { href: "/community", label: "Community", icon: Users },
   { href: "/journal", label: "Journal", icon: NotebookPen },
-];
-
-const TOUR_STEPS = [
-  {
-    title: "1. Learn without intimidation",
-    body: "Start in Learn with plain-English lessons and real-life Indian examples. Hover or tap 'What does this mean?' whenever you spot a new finance word.",
-  },
-  {
-    title: "2. Practise with virtual money",
-    body: "Open Trade to search Indian (NSE) companies, Nifty ETFs, gold, and gilt funds, read their simple summary, and place virtual orders with zero real-money risk.",
-  },
-  {
-    title: "3. Watch your portfolio adapt",
-    body: "Visit Portfolio anytime to see how your virtual cash and holdings are spread out — plus ask the Study Guide in the top bar whenever you're stuck.",
-  },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -190,6 +176,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <Link
                     key={item.href}
                     href={item.href}
+                    data-tour={`nav-${item.label.toLowerCase()}`}
                     className={cn(
                       "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-all",
                       active
@@ -252,6 +239,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Button
               variant="secondary"
               size="sm"
+              data-tour="btn-study-guide"
               onClick={() => setTutorOpen(true)}
               aria-label="Open study guide"
               className="h-8 px-2.5 sm:h-9 sm:px-3.5"
@@ -290,6 +278,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <Link
               href="/settings"
+              data-tour="btn-settings"
               aria-label="Settings"
               title="Settings"
               className={cn(
@@ -395,33 +384,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       <TutorDrawer />
 
-      {/* Skippable & Replayable Guided Tour Modal */}
-      <Modal
+      {/* Skippable & Replayable 10-Step Guided Tour */}
+      <GuidedTour
         open={tourOpen}
-        onOpenChange={(v) => {
-          if (!v) finishTour();
-        }}
-        title={TOUR_STEPS[tourIndex]?.title ?? "Quick tour"}
-        description={`Step ${tourIndex + 1} of ${TOUR_STEPS.length}`}
-      >
-        <p className="text-sm leading-relaxed text-text-secondary">{TOUR_STEPS[tourIndex]?.body}</p>
-        <div className="mt-6 flex items-center justify-between">
-          <Button variant="ghost" size="sm" onClick={finishTour}>
-            Skip tour
-          </Button>
-          <div className="flex items-center gap-2">
-            {tourIndex < TOUR_STEPS.length - 1 ? (
-              <Button size="sm" onClick={() => setTourIndex((i) => i + 1)}>
-                Next
-              </Button>
-            ) : (
-              <Button size="sm" onClick={finishTour}>
-                Got it, let&apos;s begin
-              </Button>
-            )}
-          </div>
-        </div>
-      </Modal>
+        stepIndex={tourIndex}
+        onStepChange={setTourIndex}
+        onFinish={finishTour}
+      />
 
       {/* In-app Notifications Modal */}
       <Modal
