@@ -127,7 +127,7 @@ export default function GlobalChatPage() {
       <div className="flex items-center justify-between border-b border-border-subtle px-5 py-3.5">
         <div className="flex items-center gap-2.5">
           <h1 className="text-base font-semibold tracking-tight text-text-primary">Chat</h1>
-          <span className="rounded-full border border-accent/30 bg-accent/10 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-accent">
+          <span className="rounded-full bg-accent/10 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-accent">
             Beta
           </span>
         </div>

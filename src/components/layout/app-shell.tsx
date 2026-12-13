@@ -229,7 +229,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 );
               })}
 
-              {/* More ▾ dropdown for Trade, Portfolio, Studio, Challenges, Community, Journal, Chat (beta) */}
+              {/* More ▾ dropdown for Trade, Portfolio, Studio, Challenges, Community, Journal */}
               <div ref={moreRef} className="relative">
                 <button
                   type="button"
@@ -237,9 +237,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   onClick={() => setMoreOpen((v) => !v)}
                   className={cn(
                     "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition-all",
-                    moreOpen ||
-                      MORE_NAV.some((m) => pathname.startsWith(m.href)) ||
-                      pathname.startsWith("/chat")
+                    moreOpen || MORE_NAV.some((m) => pathname.startsWith(m.href))
                       ? "bg-bg-elevated text-text-primary shadow-surface"
                       : "text-text-secondary hover:text-text-primary"
                   )}
@@ -286,28 +284,26 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                             </Link>
                           );
                         })}
-                        {data?.user.canAccessChat || data?.user.role === "ADMIN" ? (
-                          <Link
-                            href="/chat"
-                            className={cn(
-                              "flex items-center gap-3 rounded-xl px-3 py-2 text-xs transition-colors",
-                              pathname.startsWith("/chat")
-                                ? "bg-accent-soft text-accent"
-                                : "text-text-secondary hover:bg-bg-subtle/70 hover:text-text-primary"
-                            )}
-                          >
-                            <MessageSquare className="h-4 w-4 shrink-0" strokeWidth={1.6} />
-                            <div className="min-w-0">
-                              <p className="font-medium text-text-primary">Chat (beta)</p>
-                              <p className="text-[11px] text-text-muted">Live member chat</p>
-                            </div>
-                          </Link>
-                        ) : null}
                       </div>
                     </motion.div>
                   ) : null}
                 </AnimatePresence>
               </div>
+
+              {data?.user.canAccessChat || data?.user.role === "ADMIN" ? (
+                <Link
+                  href="/chat"
+                  className={cn(
+                    "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition-all",
+                    pathname.startsWith("/chat")
+                      ? "bg-bg-elevated text-text-primary shadow-surface"
+                      : "text-text-secondary hover:text-text-primary"
+                  )}
+                >
+                  <MessageSquare className="h-3.5 w-3.5" strokeWidth={1.6} />
+                  <span>Chat (beta)</span>
+                </Link>
+              ) : null}
             </nav>
           </div>
 
