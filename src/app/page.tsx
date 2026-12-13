@@ -23,6 +23,7 @@ import {
 } from "@/components/motion/primitives";
 import { ScrollCompoundingSection, ScrollLoopTimeline } from "@/components/motion/scroll-visuals";
 import { HeroCandlesBackground } from "@/components/motion/hero-backgrounds";
+import { FireButton } from "@/components/motion/fire-button";
 
 const PLAIN_TRANSLATIONS = [
   {
@@ -343,11 +344,13 @@ export default function LandingPage() {
             style={{ "--d": "0.66s" } as React.CSSProperties}
           >
             {isLoggedIn ? (
-              <Link href="/dashboard" className="w-full sm:w-auto">
-                <RollLabel hoverText="W Choice" className="w-full justify-between px-6 py-2 text-base sm:w-auto">
-                  Take me to my Dashboard
-                </RollLabel>
-              </Link>
+              <FireButton>
+                <Link href="/dashboard" className="w-full sm:w-auto">
+                  <RollLabel hoverText="W Choice" className="w-full justify-between px-6 py-2 text-base sm:w-auto">
+                    Take me to my Dashboard
+                  </RollLabel>
+                </Link>
+              </FireButton>
             ) : (
               <>
                 <Link href="/auth/signup" className="w-full sm:w-auto">
