@@ -19,10 +19,10 @@ function createParticle(x: number, y: number, type: "fire" | "smoke" = "fire"): 
     y,
     type,
     life: 1.0,
-    decay: Math.random() * 0.02 + 0.01,
-    size: Math.random() * 8 + 4,
-    vx: (Math.random() - 0.5) * 1.5,
-    vy: type === "fire" ? -(Math.random() * 3 + 2) : -(Math.random() * 1 + 0.5),
+    vx: (Math.random() - 0.5) * 0.8,
+    vy: type === "fire" ? -(Math.random() * 1.0 + 0.55) : -(Math.random() * 0.8 + 0.4),
+    decay: type === "fire" ? Math.random() * 0.024 + 0.026 : Math.random() * 0.02 + 0.015,
+    size: Math.random() * 7 + 3.5,
   };
 }
 
@@ -38,8 +38,8 @@ export function FireButton({ children }: { children: ReactNode }) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    canvas.width = 300;
-    canvas.height = 400;
+    canvas.width = 360;
+    canvas.height = 180;
 
     let particles: Particle[] = [];
     let isHovered = false;
@@ -63,8 +63,9 @@ export function FireButton({ children }: { children: ReactNode }) {
     };
     const onMouseDown = () => {
       isBlowing = true;
+      const spread = Math.max(200, trigger.offsetWidth - 16);
       for (let i = 0; i < 40; i++) {
-        particles.push(createParticle(150 + (Math.random() - 0.5) * 100, 350, "smoke"));
+        particles.push(createParticle(180 + (Math.random() - 0.5) * spread, 150, "smoke"));
       }
       if (blowTimer !== undefined) window.clearTimeout(blowTimer);
       blowTimer = window.setTimeout(() => {
@@ -82,8 +83,9 @@ export function FireButton({ children }: { children: ReactNode }) {
 
       const activeHover = isHovered || trigger.matches(":hover");
       if (activeHover && !isBlowing) {
+        const spread = Math.max(200, trigger.offsetWidth - 12);
         for (let i = 0; i < 3; i++) {
-          particles.push(createParticle(150 + (Math.random() - 0.5) * 120, 360, "fire"));
+          particles.push(createParticle(180 + (Math.random() - 0.5) * spread, 156, "fire"));
         }
       }
 
