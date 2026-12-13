@@ -254,13 +254,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <AnimatePresence>
                   {moreOpen ? (
                     <motion.div
-                      initial={{ opacity: 0, y: -6, scale: 0.97 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: -6, scale: 0.97 }}
-                      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                      style={{ backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)" }}
-                      className="absolute left-0 top-11 z-50 w-64 origin-top-left overflow-hidden rounded-2xl border border-border-strong bg-bg-elevated/90 p-2 shadow-2xl"
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute left-0 top-11 z-50 w-64"
                     >
+                      <div
+                        style={{ backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)" }}
+                        className="overflow-hidden rounded-2xl border border-border-strong bg-bg-elevated/90 p-2 shadow-2xl"
+                      >
                       <div className="space-y-0.5">
                         {MORE_NAV.map((item) => {
                           const active =
@@ -285,6 +288,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                             </Link>
                           );
                         })}
+                      </div>
                       </div>
                     </motion.div>
                   ) : null}
@@ -378,13 +382,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <AnimatePresence>
                   {avatarOpen ? (
                     <motion.div
-                      initial={{ opacity: 0, y: -6, scale: 0.97 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: -6, scale: 0.97 }}
-                      transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                      style={{ backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)" }}
-                      className="absolute right-0 top-11 z-50 w-56 origin-top-right overflow-hidden rounded-2xl border border-border-strong bg-bg-elevated/90 p-2 shadow-2xl"
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute right-0 top-11 z-50 w-56"
                     >
+                      <div
+                        style={{ backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)" }}
+                        className="overflow-hidden rounded-2xl border border-border-strong bg-bg-elevated/90 p-2 shadow-2xl"
+                      >
                       <div className="border-b border-border-subtle px-3 py-2">
                         <p className="truncate text-xs font-semibold text-text-primary">
                           {data.user.name}
@@ -455,6 +462,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                           <LogOut className="h-3.5 w-3.5" strokeWidth={1.6} />
                           <span>Sign out</span>
                         </button>
+                      </div>
                       </div>
                     </motion.div>
                   ) : null}
