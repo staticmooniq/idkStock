@@ -138,27 +138,7 @@ export function LandingClient({ initialLoggedIn = false }: { initialLoggedIn?: b
         setIsLoggedIn(Boolean(d?.user));
       })
       .catch(() => undefined);
-    useEffect(() => {
-    if (!isLoggedIn) return;
-    void queryClient.prefetchQuery({
-      queryKey: ["me"],
-      queryFn: async () => {
-        const r = await fetch("/api/auth/me");
-        if (!r.ok) throw new Error("Failed");
-        return r.json();
-      },
-    });
-    void queryClient.prefetchQuery({
-      queryKey: ["dashboard"],
-      queryFn: async () => {
-        const r = await fetch("/api/dashboard");
-        if (!r.ok) throw new Error("Failed");
-        return r.json();
-      },
-    });
-  }, [isLoggedIn, queryClient]);
-
-  return () => {
+    return () => {
       active = false;
     };
   }, []);
