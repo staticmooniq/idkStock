@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   ArrowRight,
   Check,
@@ -119,6 +120,7 @@ const MANIFESTO_TOKENS = [
 ];
 
 export function LandingClient({ initialLoggedIn = false }: { initialLoggedIn?: boolean }) {
+  const queryClient = useQueryClient();
   const theme = useUiStore((s) => s.theme);
   const setTheme = useUiStore((s) => s.setTheme);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -136,10 +138,50 @@ export function LandingClient({ initialLoggedIn = false }: { initialLoggedIn?: b
         setIsLoggedIn(Boolean(d?.user));
       })
       .catch(() => undefined);
-    return () => {
+    useEffect(() => {
+    if (!isLoggedIn) return;
+    void queryClient.prefetchQuery({
+      queryKey: ["me"],
+      queryFn: async () => {
+        const r = await fetch("/api/auth/me");
+        if (!r.ok) throw new Error("Failed");
+        return r.json();
+      },
+    });
+    void queryClient.prefetchQuery({
+      queryKey: ["dashboard"],
+      queryFn: async () => {
+        const r = await fetch("/api/dashboard");
+        if (!r.ok) throw new Error("Failed");
+        return r.json();
+      },
+    });
+  }, [isLoggedIn, queryClient]);
+
+  return () => {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!isLoggedIn) return;
+    void queryClient.prefetchQuery({
+      queryKey: ["me"],
+      queryFn: async () => {
+        const r = await fetch("/api/auth/me");
+        if (!r.ok) throw new Error("Failed");
+        return r.json();
+      },
+    });
+    void queryClient.prefetchQuery({
+      queryKey: ["dashboard"],
+      queryFn: async () => {
+        const r = await fetch("/api/dashboard");
+        if (!r.ok) throw new Error("Failed");
+        return r.json();
+      },
+    });
+  }, [isLoggedIn, queryClient]);
 
   return (
     <div className="min-h-screen bg-bg-canvas text-text-primary">
