@@ -206,7 +206,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <nav
               aria-label="Main navigation"
-              className="liquid-glass hidden items-center gap-0.5 rounded-full p-1 lg:flex"
+              className="hidden items-center gap-0.5 rounded-full border border-border-subtle bg-bg-surface/80 p-1 shadow-surface lg:flex"
             >
               {CORE_NAV.map((item) => {
                 const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
