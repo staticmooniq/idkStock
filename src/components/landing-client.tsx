@@ -161,6 +161,14 @@ export function LandingClient({ initialLoggedIn = false }: { initialLoggedIn?: b
         return r.json();
       },
     });
+    void queryClient.prefetchQuery({
+      queryKey: ["tracks"],
+      queryFn: async () => {
+        const r = await fetch("/api/tracks");
+        if (!r.ok) throw new Error("Failed");
+        return r.json();
+      },
+    });
   }, [isLoggedIn, queryClient]);
 
   return (
