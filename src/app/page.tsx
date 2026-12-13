@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   Check,
@@ -118,10 +117,10 @@ const MANIFESTO_TOKENS = [
 ];
 
 export default function LandingPage() {
-  const router = useRouter();
   const theme = useUiStore((s) => s.theme);
   const setTheme = useUiStore((s) => s.setTheme);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -129,14 +128,14 @@ export default function LandingPage() {
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
         if (active && d?.user) {
-          router.replace("/dashboard");
+          setIsLoggedIn(true);
         }
       })
       .catch(() => undefined);
     return () => {
       active = false;
     };
-  }, [router]);
+  }, []);
 
   return (
     <div className="min-h-screen bg-bg-canvas text-text-primary">
@@ -343,17 +342,27 @@ export default function LandingPage() {
             className="hero-appear mt-8 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row sm:gap-4"
             style={{ "--d": "0.66s" } as React.CSSProperties}
           >
-            <Link href="/auth/signup" className="w-full sm:w-auto">
-              <RollLabel hoverText="W Choice" className="w-full justify-between sm:w-auto">
-                Start learning free
-              </RollLabel>
-            </Link>
-            <Link
-              href="/auth/login"
-              className="liquid-glass inline-flex h-11 w-full items-center justify-center rounded-full px-6 text-sm font-medium text-text-primary transition-colors hover:bg-bg-elevated/80 sm:w-auto"
-            >
-              I already have an account
-            </Link>
+            {isLoggedIn ? (
+              <Link href="/dashboard" className="w-full sm:w-auto">
+                <RollLabel hoverText="W Choice" className="w-full justify-between px-6 py-2 text-base sm:w-auto">
+                  Take me to my Dashboard
+                </RollLabel>
+              </Link>
+            ) : (
+              <>
+                <Link href="/auth/signup" className="w-full sm:w-auto">
+                  <RollLabel hoverText="W Choice" className="w-full justify-between sm:w-auto">
+                    Start learning free
+                  </RollLabel>
+                </Link>
+                <Link
+                  href="/auth/login"
+                  className="liquid-glass inline-flex h-11 w-full items-center justify-center rounded-full px-6 text-sm font-medium text-text-primary transition-colors hover:bg-bg-elevated/80 sm:w-auto"
+                >
+                  I already have an account
+                </Link>
+              </>
+            )}
           </div>
 
           <div className="hero-appear mt-7" style={{ "--d": "0.78s" } as React.CSSProperties}>
