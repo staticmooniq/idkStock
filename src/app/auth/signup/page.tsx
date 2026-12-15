@@ -75,11 +75,8 @@ export default function SignupPage() {
 
           <div className="mt-6 space-y-3">
             {/* 1. Continue with Google */}
-            <button
-              type="button"
-              onClick={() =>
-                setGoogleNote("Google sign-in is coming soon — continue with email below for now.")
-              }
+            <a
+              href="/api/auth/google"
               className="flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-border-strong bg-bg-surface/90 px-4 text-sm font-medium text-text-primary transition-colors hover:bg-bg-elevated"
             >
               <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
@@ -101,7 +98,7 @@ export default function SignupPage() {
                 />
               </svg>
               <span>Continue with Google</span>
-            </button>
+            </a>
 
             {googleNote ? (
               <p className="rounded-xl border border-border-subtle bg-bg-surface/70 px-3 py-2 text-center text-xs text-text-secondary">

@@ -1,27 +1,32 @@
-import { NextResponse } from "next/server";
+import crypto from "crypto";
+import { NextRequest, NextResponse } from "next/server";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-
-  if (!clientId || !process.env.GOOGLE_CLIENT_SECRET) {
-    return NextResponse.json(
-      {
-        error:
-          "Google sign-in is optional and not turned on right now. Sign in with your email and password.",
-      },
-      { status: 503 }
-    );
+  if (!clientId) {
+    return NextResponse.redirect(new URL("/auth/login?error=google_not_configured", req.url));
   }
+
+  const state = crypto.randomBytes(16).toString("hex");
+  const origin = req.nextUrl.origin;
+  const redirectUri = `${origin}/api/auth/google/callback`;
 
   const params = new URLSearchParams({
     client_id: clientId,
-    redirect_uri: `${appUrl}/api/auth/google/callback`,
+    redirect_uri: redirectUri,
     response_type: "code",
     scope: "openid email profile",
-    access_type: "online",
+    state,
     prompt: "select_account",
   });
 
-  return NextResponse.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
+  const res = NextResponse.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
+  res.cookies.set("idkstock_oauth_state", state, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 600,
+  });
+  return res;
 }

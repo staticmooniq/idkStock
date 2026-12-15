@@ -1,16 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { BRAND } from "@/lib/brand";
 import { createSession } from "@/lib/auth/session";
 
 export async function GET(req: NextRequest) {
-  const code = req.nextUrl.searchParams.get("code");
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+  const origin = req.nextUrl.origin;
 
-  if (!code || !clientId || !clientSecret) {
-    return NextResponse.redirect(`${appUrl}/auth/login`);
+  if (!clientId || !clientSecret) {
+    return NextResponse.redirect(new URL("/auth/login?error=google_not_configured", req.url));
+  }
+
+  const code = req.nextUrl.searchParams.get("code");
+  const state = req.nextUrl.searchParams.get("state");
+  const savedState = req.cookies.get("idkstock_oauth_state")?.value;
+
+  if (!code || !state || !savedState || state !== savedState) {
+    return NextResponse.redirect(new URL("/auth/login?error=google_state_mismatch", req.url));
   }
 
   try {
@@ -21,80 +27,86 @@ export async function GET(req: NextRequest) {
         code,
         client_id: clientId,
         client_secret: clientSecret,
-        redirect_uri: `${appUrl}/api/auth/google/callback`,
+        redirect_uri: `${origin}/api/auth/google/callback`,
         grant_type: "authorization_code",
       }),
     });
 
-    const tokens = (await tokenRes.json()) as { access_token?: string };
-    if (!tokens.access_token) {
-      return NextResponse.redirect(`${appUrl}/auth/login`);
+    if (!tokenRes.ok) {
+      return NextResponse.redirect(new URL("/auth/login?error=google_token_failed", req.url));
     }
 
-    const userRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
-      headers: { Authorization: `Bearer ${tokens.access_token}` },
+    const tokenData = (await tokenRes.json()) as { access_token?: string };
+    if (!tokenData.access_token) {
+      return NextResponse.redirect(new URL("/auth/login?error=google_token_missing", req.url));
+    }
+
+    const userRes = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
+      headers: { Authorization: `Bearer ${tokenData.access_token}` },
     });
-    const info = (await userRes.json()) as {
-      sub?: string;
-      email?: string;
+
+    if (!userRes.ok) {
+      return NextResponse.redirect(new URL("/auth/login?error=google_userinfo_failed", req.url));
+    }
+
+    const googleUser = (await userRes.json()) as {
+      id: string;
+      email: string;
       name?: string;
-      email_verified?: boolean;
+      picture?: string;
     };
 
-    if (!info.email || !info.sub) {
-      return NextResponse.redirect(`${appUrl}/auth/login`);
+    if (!googleUser.email) {
+      return NextResponse.redirect(new URL("/auth/login?error=google_no_email", req.url));
     }
 
-    const email = info.email.toLowerCase();
-    let user = await prisma.user.findUnique({
-      where: { email },
+    const email = googleUser.email.toLowerCase();
+    let user = await prisma.user.findFirst({
+      where: {
+        OR: [{ googleId: googleUser.id }, { email }],
+        deletedAt: null,
+      },
       include: { profile: true },
     });
 
+    let isNewUser = false;
+
     if (!user) {
+      isNewUser = true;
       user = await prisma.user.create({
         data: {
           email,
-          googleId: info.sub,
-          name: info.name ?? email.split("@")[0] ?? "Learner",
-          emailVerifiedAt: info.email_verified ? new Date() : null,
-          role: "LEARNER",
+          googleId: googleUser.id,
+          name: googleUser.name?.trim() || email.split("@")[0] || "Learner",
+          avatarUrl: googleUser.picture ?? null,
+          emailVerifiedAt: new Date(),
           profile: {
             create: {
               preferredCurrency: "INR",
-              skillLevel: "BEGINNER",
-              onboardingCompleted: false,
-              recommendedCourseIds: ["foundations", "markets-101"],
             },
-          },
-          portfolios: {
-            create: {
-              name: "My first portfolio",
-              styleLabel: "Balanced",
-              currency: "INR",
-              startingCashMinor: BRAND.defaultStartingCash.INR,
-              cashBalanceMinor: BRAND.defaultStartingCash.INR,
-              isDefault: true,
-            },
-          },
-          watchlists: {
-            create: { name: "Starter watchlist", isDefault: true },
           },
         },
         include: { profile: true },
       });
-    } else if (!user.googleId) {
-      await prisma.user.update({
+    } else if (!user.googleId || (!user.avatarUrl && googleUser.picture)) {
+      user = await prisma.user.update({
         where: { id: user.id },
-        data: { googleId: info.sub },
+        data: {
+          googleId: user.googleId ?? googleUser.id,
+          avatarUrl: user.avatarUrl ?? googleUser.picture ?? null,
+        },
+        include: { profile: true },
       });
     }
 
     await createSession(user.id, req);
-    const nextPath = user.profile?.onboardingCompleted ? "/dashboard" : "/onboarding";
-    return NextResponse.redirect(`${appUrl}${nextPath}`);
-  } catch (err) {
-    console.error("[Google OAuth Error]", err);
-    return NextResponse.redirect(`${appUrl}/auth/login`);
+
+    const dest =
+      isNewUser || !user.profile?.onboardingCompleted ? "/onboarding" : "/dashboard";
+    const res = NextResponse.redirect(new URL(dest, req.url));
+    res.cookies.delete("idkstock_oauth_state");
+    return res;
+  } catch {
+    return NextResponse.redirect(new URL("/auth/login?error=google_failed", req.url));
   }
 }
