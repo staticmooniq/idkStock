@@ -247,8 +247,8 @@ export default function LessonPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-8">
-      {/* Sticky thin animated track/course + reading scroll progress */}
-      <div className="liquid-glass glass-modal sticky top-[6.25rem] z-20 -mx-4 space-y-2.5 border-y border-border-strong px-4 py-3.5 shadow-surface lg:top-[4.5rem] lg:mx-0 lg:rounded-2xl lg:border-none">
+      {/* Sticky thin animated track/course + reading scroll progress (desktop only) */}
+      <div className="liquid-glass glass-modal sticky top-[4.5rem] z-20 hidden space-y-2.5 rounded-2xl px-4 py-3.5 shadow-surface lg:block">
         <div className="flex items-center justify-between text-xs text-text-muted">
           <Link
             href={parentHref}
