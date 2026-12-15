@@ -428,7 +428,7 @@ export function LessonScrollMeter() {
   });
 
   return (
-    <div className="space-y-1.5">
+    <div className="hidden space-y-1.5 lg:block">
       <div className="flex items-center justify-between text-[11px] text-text-muted">
         <span>In this lesson</span>
         <span className="tabular-nums font-mono font-medium text-text-secondary">
