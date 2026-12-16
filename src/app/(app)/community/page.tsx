@@ -39,6 +39,7 @@ export default function CommunityPage() {
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<"boards" | "learners">("boards");
   const [scope, setScope] = useState<"GLOBAL" | "FRIENDS" | "GROUP">("GLOBAL");
+  const [sortBy, setSortBy] = useState<"SCORE" | "RETURN" | "XP">("SCORE");
   const [groupFilter, setGroupFilter] = useState("");
 
   const boardsQuery = useQuery<{ entries: LeaderboardEntry[] }>({
@@ -132,6 +133,28 @@ export default function CommunityPage() {
               ))}
             </div>
 
+            <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-border-subtle bg-bg-surface p-1 text-xs">
+              {(
+                [
+                  { id: "SCORE", label: "Top risk-adjusted" },
+                  { id: "RETURN", label: "Top money" },
+                  { id: "XP", label: "Top XP" },
+                ] as const
+              ).map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setSortBy(s.id)}
+                  className={cn(
+                    "rounded-md px-3 py-1 font-medium transition-colors",
+                    sortBy === s.id ? "bg-accent-soft text-accent" : "text-text-secondary"
+                  )}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
+
             {scope === "GROUP" ? (
               <Input
                 value={groupFilter}
@@ -185,9 +208,17 @@ export default function CommunityPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border-subtle">
-                    {(boardsQuery.data?.entries ?? []).map((row) => (
+                    {[...(boardsQuery.data?.entries ?? [])]
+                      .sort((a, b) =>
+                        sortBy === "RETURN"
+                          ? b.totalReturnPercent - a.totalReturnPercent
+                          : sortBy === "XP"
+                            ? b.xp - a.xp
+                            : b.riskAdjustedScore - a.riskAdjustedScore
+                      )
+                      .map((row, idx) => (
                       <tr key={row.userId}>
-                        <td className="py-3 pr-4 font-mono text-text-muted">#{row.rank}</td>
+                        <td className="py-3 pr-4 font-mono text-text-muted">#{idx + 1}</td>
                         <td className="py-3 pr-4 font-medium text-text-primary">{row.name}</td>
                         <td className="py-3 pr-4 text-text-secondary">
                           {row.collegeOrGroup ?? "—"}

@@ -53,6 +53,19 @@ export function PriceChart({
   const theme = useUiStore((s) => s.theme);
   const [chartType, setChartType] = useState<"candle" | "line">("candle");
   const [activeIndicators, setActiveIndicators] = useState<IndicatorKey[]>([]);
+  const [showSignalSummary, setShowSignalSummary] = useState(true);
+  const [indicatorsOpen, setIndicatorsOpen] = useState(false);
+  const indicatorsRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const onDown = (e: MouseEvent) => {
+      if (indicatorsRef.current && !indicatorsRef.current.contains(e.target as Node)) {
+        setIndicatorsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, []);
   const [hoverInfo, setHoverInfo] = useState<{ price: number; time: string } | null>(null);
 
   function toggleIndicator(key: IndicatorKey) {
@@ -345,34 +358,71 @@ export function PriceChart({
         </div>
       </div>
 
-      {/* Indicators Bar with plain-language explainers */}
-      <div className="mb-3 flex flex-wrap items-center gap-1.5 border-b border-border-subtle pb-3">
-        <span className="mr-1 text-[11px] text-text-muted">Chart helpers:</span>
-        {(["SMA", "EMA", "BB", "VWAP", "SUPERTREND", "ATR", "VOLUME", "RSI", "MACD"] as const).map((key) => {
-          const meta = INDICATOR_EXPLAINERS[key];
-          const active = activeIndicators.includes(key);
-          return (
-            <div
-              key={key}
-              className={cn(
-                "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] transition-colors",
-                active
-                  ? "border-accent bg-accent-soft text-text-primary font-medium"
-                  : "border-border-subtle bg-bg-elevated/40 text-text-secondary hover:border-border-strong"
-              )}
-            >
-              <button type="button" onClick={() => toggleIndicator(key)}>
-                {meta.plainLabel}
-              </button>
-              <TermTooltip
-                plainLabel=""
-                formalTerm={meta.formalTerm}
-                explanation={meta.explanation}
-                compact
-              />
+      {/* Indicators Dropdown with Checkboxes */}
+      <div className="mb-3 flex items-center justify-between border-b border-border-subtle pb-3">
+        <div ref={indicatorsRef} className="relative">
+          <button
+            type="button"
+            onClick={() => setIndicatorsOpen((v) => !v)}
+            className="inline-flex items-center gap-2 rounded-full border border-border-subtle bg-bg-elevated/60 px-3 py-1 text-xs font-medium text-text-primary transition-colors hover:border-border-strong"
+          >
+            <span>
+              Indicators &amp; AI ({activeIndicators.length + (showSignalSummary ? 1 : 0)})
+            </span>
+            <span className="text-[10px] text-text-muted">{indicatorsOpen ? "▲" : "▼"}</span>
+          </button>
+
+          {indicatorsOpen ? (
+            <div className="absolute left-0 top-9 z-30 w-72 rounded-2xl border border-border-strong bg-bg-surface p-2.5 shadow-2xl">
+              <p className="px-2 pb-1.5 text-[10px] font-medium uppercase tracking-wider text-text-muted">
+                Chart overlays &amp; helpers
+              </p>
+              <div className="max-h-64 space-y-1 overflow-y-auto">
+                {(
+                  ["SMA", "EMA", "BB", "VWAP", "SUPERTREND", "ATR", "VOLUME", "RSI", "MACD"] as const
+                ).map((key) => {
+                  const meta = INDICATOR_EXPLAINERS[key];
+                  const active = activeIndicators.includes(key);
+                  return (
+                    <label
+                      key={key}
+                      className="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-xs transition-colors hover:bg-bg-elevated/70"
+                    >
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={active}
+                          onChange={() => toggleIndicator(key)}
+                          className="h-3.5 w-3.5 accent-accent"
+                        />
+                        <span className={active ? "font-medium text-text-primary" : "text-text-secondary"}>
+                          {meta.plainLabel}
+                        </span>
+                      </div>
+                      <span className="font-mono text-[10px] text-text-muted">{key}</span>
+                    </label>
+                  );
+                })}
+                <div className="my-1 border-t border-border-subtle" />
+                <label className="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 text-xs transition-colors hover:bg-bg-elevated/70">
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={showSignalSummary}
+                      onChange={(e) => setShowSignalSummary(e.target.checked)}
+                      className="h-3.5 w-3.5 accent-accent"
+                    />
+                    <span className={showSignalSummary ? "font-medium text-text-primary" : "text-text-secondary"}>
+                      Signal Summary
+                    </span>
+                  </div>
+                  <span className="font-mono text-[10px] text-accent">AI</span>
+                </label>
+              </div>
             </div>
-          );
-        })}
+          ) : null}
+        </div>
+        <span className="text-[11px] text-text-muted">Scroll chart to zoom</span>
       </div>
 
       {loading ? (
@@ -436,7 +486,7 @@ export function PriceChart({
       )}
 
       {/* Free Rule-Based Signal Summary */}
-      {signalSummary ? (
+      {showSignalSummary && signalSummary ? (
         <div className="rounded-xl border border-border-subtle bg-bg-surface/80 p-3.5 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
