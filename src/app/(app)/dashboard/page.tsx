@@ -146,9 +146,15 @@ export default function DashboardPage() {
   const { user } = meQuery.data;
   const skillLabel =
     user.profile?.skillLevel === "SOME_KNOWLEDGE" ? "Some knowledge" : "Beginner path";
-  const recommendedSlug = user.profile?.recommendedCourseIds?.[0] ?? "foundations";
   const liveCourses = (coursesQuery.data?.courses ?? []).filter((c) => !c.isOutlineOnly);
-  const recommendedCourse = liveCourses.find((c) => c.slug === recommendedSlug) ?? liveCourses[0];
+  const unfinishedCourses = liveCourses.filter((c) => c.completedLessonCount < c.lessonCount);
+  const preferredSlugs = user.profile?.recommendedCourseIds ?? ["foundations"];
+  const recommendedCourse =
+    preferredSlugs
+      .map((slug) => unfinishedCourses.find((c) => c.slug === slug))
+      .find(Boolean) ??
+    unfinishedCourses[0] ??
+    liveCourses[0];
 
   const port = portfolioQuery.data?.portfolio;
   const currency = port?.currency ?? user.profile?.preferredCurrency ?? "INR";
