@@ -308,6 +308,14 @@ function TradeContent() {
       close: number;
       volume: number;
     }>;
+    dayLow: number;
+    dayHigh: number;
+    news: Array<{
+      title: string;
+      publisher: string;
+      link: string;
+      publishedAt: number;
+    }>;
     delayed: boolean;
   }>({
     queryKey: ["live-market", selectedSymbol, inst?.exchange ?? "NSE", timeframe],
@@ -1208,13 +1216,17 @@ function TradeContent() {
                   <div>
                     <dt className="text-text-muted">Previous close</dt>
                     <dd className="mt-0.5 font-mono font-medium tabular-nums text-text-primary">
-                      {inst.previousCloseDisplay}
+                      {usingLive
+                        ? `${currencySym}${liveMarketQuery.data!.previousClose.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                        : inst.previousCloseDisplay}
                     </dd>
                   </div>
                   <div>
                     <dt className="text-text-muted">Today&apos;s range</dt>
                     <dd className="mt-0.5 font-mono font-medium tabular-nums text-text-primary">
-                      {inst.dayLowDisplay} – {inst.dayHighDisplay}
+                      {usingLive
+                        ? `${currencySym}${liveMarketQuery.data!.dayLow.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} – ${currencySym}${liveMarketQuery.data!.dayHigh.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                        : `${inst.dayLowDisplay} – ${inst.dayHighDisplay}`}
                     </dd>
                   </div>
                   {inst.peRatio ? (
@@ -1237,9 +1249,37 @@ function TradeContent() {
               <div className="liquid-glass rounded-2xl p-6 shadow-surface">
                 <div className="flex items-center gap-2 text-sm font-medium text-text-primary">
                   <Newspaper className="h-4 w-4 text-accent" strokeWidth={1.6} />
-                  <span>Related headlines (simulated)</span>
+                  <span>
+                    {usingLive && (liveMarketQuery.data?.news.length ?? 0) > 0
+                      ? "Related headlines (live)"
+                      : "Related headlines (simulated)"}
+                  </span>
                 </div>
-                {inst.news.length === 0 ? (
+                {usingLive && (liveMarketQuery.data?.news.length ?? 0) > 0 ? (
+                  <ul className="mt-3 space-y-3">
+                    {liveMarketQuery.data!.news.map((n, idx) => (
+                      <li
+                        key={`${n.link}-${idx}`}
+                        className="border-t border-border-subtle pt-2.5 first:border-t-0 first:pt-0"
+                      >
+                        <a
+                          href={n.link}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs font-medium text-text-primary transition-colors hover:text-accent"
+                        >
+                          {n.title}
+                        </a>
+                        <p className="mt-1 font-mono text-[10px] text-text-muted">
+                          {n.publisher}
+                          {n.publishedAt
+                            ? ` · ${new Date(n.publishedAt * 1000).toLocaleDateString()}`
+                            : ""}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                ) : inst.news.length === 0 ? (
                   <p className="mt-3 text-xs text-text-muted">
                     No recent simulated news notes for this asset.
                   </p>

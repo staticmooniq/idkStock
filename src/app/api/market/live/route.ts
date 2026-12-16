@@ -16,6 +16,14 @@ interface CachedQuote {
       close: number;
       volume: number;
     }>;
+    dayLow: number;
+    dayHigh: number;
+    news: Array<{
+      title: string;
+      publisher: string;
+      link: string;
+      publishedAt: number;
+    }>;
     delayed: boolean;
   };
 }
@@ -123,12 +131,42 @@ export async function GET(req: NextRequest) {
     const changePct =
       previousClose > 0 ? Number(((change / previousClose) * 100).toFixed(2)) : 0;
 
+    const lastCandle = candles[candles.length - 1];
+    const dayLow = Number(
+      (meta.regularMarketDayLow ?? lastCandle?.low ?? price).toFixed(2)
+    );
+    const dayHigh = Number(
+      (meta.regularMarketDayHigh ?? lastCandle?.high ?? price).toFixed(2)
+    );
+
+    let news: Array<{ title: string; publisher: string; link: string; publishedAt: number }> = [];
+    try {
+      const newsRes = await fetch(
+        `https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(yahooSym)}&quotesCount=0&newsCount=4`,
+        { headers: { "User-Agent": "Mozilla/5.0" }, cache: "no-store" }
+      );
+      if (newsRes.ok) {
+        const newsJson = await newsRes.json();
+        news = (newsJson?.news ?? []).slice(0, 4).map((n: Record<string, unknown>) => ({
+          title: String(n.title ?? ""),
+          publisher: String(n.publisher ?? "Market News"),
+          link: String(n.link ?? "#"),
+          publishedAt: Number(n.providerPublishTime ?? 0),
+        })).filter((n: { title: string }) => Boolean(n.title));
+      }
+    } catch {
+      // Ignore news fetch failure
+    }
+
     const payload = {
       price,
       previousClose,
       change,
       changePct,
       candles,
+      dayLow,
+      dayHigh,
+      news,
       delayed: true,
     };
 
