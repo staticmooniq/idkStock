@@ -105,7 +105,7 @@ function TradeContent() {
   const [searchTerm, setSearchTerm] = useState("");
   const [timeframe, setTimeframe] = useState<ChartTimeframe>("1M");
   const [panelTab, setPanelTab] = useState<"all" | "watchlists">("all");
-  const [liveMarketMode, setLiveMarketMode] = useState(false);
+  const liveMarketMode = true;
   const [selectedWatchlistId, setSelectedWatchlistId] = useState<string>("");
   const [newWatchlistName, setNewWatchlistName] = useState("");
 
@@ -895,39 +895,6 @@ function TradeContent() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div
-            role="group"
-            aria-label="Market data mode"
-            className="inline-flex rounded-full border border-border-subtle bg-bg-surface p-0.5 text-xs"
-          >
-            <button
-              type="button"
-              onClick={() => setLiveMarketMode(false)}
-              className={`rounded-full px-3 py-1 font-medium transition-colors ${
-                !liveMarketMode
-                  ? "bg-bg-elevated text-text-primary shadow-surface"
-                  : "text-text-secondary hover:text-text-primary"
-              }`}
-            >
-              Practice
-            </button>
-            <button
-              type="button"
-              onClick={() => setLiveMarketMode(true)}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium transition-colors ${
-                liveMarketMode
-                  ? "bg-accent text-bg-canvas shadow-surface"
-                  : "text-text-secondary hover:text-text-primary"
-              }`}
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  liveMarketMode ? "bg-bg-canvas" : "bg-gain"
-                }`}
-              />
-              Live Market
-            </button>
-          </div>
           <Button variant="secondary" size="sm" onClick={simulateMarketOpen}>
             Check waiting orders
           </Button>
