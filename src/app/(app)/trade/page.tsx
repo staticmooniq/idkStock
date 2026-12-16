@@ -322,6 +322,23 @@ function TradeContent() {
     },
   });
 
+  const liveListSymbols = (instrumentsQuery.data?.instruments ?? [])
+    .map((i) => i.symbol)
+    .join(",");
+
+  const liveListQuery = useQuery<{
+    quotes: Record<string, { price: number; changePct: number }>;
+  }>({
+    queryKey: ["live-market-list", liveListSymbols],
+    enabled: Boolean(liveListSymbols),
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      const r = await fetch(`/api/market/live-list?symbols=${encodeURIComponent(liveListSymbols)}`);
+      if (!r.ok) throw new Error("Failed");
+      return r.json();
+    },
+  });
+
   const live = livePrices[selectedSymbol];
   const usingLive = liveMarketMode && Boolean(liveMarketQuery.data);
   const currencySym = inst?.currency === "USD" ? "$" : "₹";
@@ -963,8 +980,12 @@ function TradeContent() {
                 ) : (
                   (instrumentsQuery.data?.instruments ?? []).map((item) => {
                     const tick = livePrices[item.symbol];
-                    const priceTxt = tick?.priceDisplay ?? item.priceDisplay;
-                    const pct = tick?.changePercent ?? item.changePercent;
+                    const liveItem = liveListQuery.data?.quotes[item.symbol];
+                    const symCur = item.currency === "USD" ? "$" : "₹";
+                    const priceTxt = liveItem
+                      ? `${symCur}${liveItem.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+                      : (livePrices[item.symbol]?.priceDisplay ?? item.priceDisplay);
+                    const pct = liveItem ? liveItem.changePct : (livePrices[item.symbol]?.changePercent ?? item.changePercent);
                     const pos = pct >= 0;
                     const active = item.symbol === selectedSymbol;
 
