@@ -380,8 +380,10 @@ export function PriceChart({
       ) : (
         <div
           ref={containerRef}
+          data-lenis-prevent
+          onWheel={(e) => e.stopPropagation()}
           aria-label={`Price history chart for ${symbol}`}
-          className="h-[330px] w-full"
+          className="h-[330px] w-full overscroll-contain"
         />
       )}
 
