@@ -105,6 +105,7 @@ function TradeContent() {
   const [searchTerm, setSearchTerm] = useState("");
   const [timeframe, setTimeframe] = useState<ChartTimeframe>("1M");
   const [panelTab, setPanelTab] = useState<"all" | "watchlists">("all");
+  const [liveMarketMode, setLiveMarketMode] = useState(false);
   const [selectedWatchlistId, setSelectedWatchlistId] = useState<string>("");
   const [newWatchlistName, setNewWatchlistName] = useState("");
 
@@ -293,10 +294,46 @@ function TradeContent() {
   });
 
   const inst = detailQuery.data?.instrument;
+
+  const liveMarketQuery = useQuery<{
+    price: number;
+    previousClose: number;
+    change: number;
+    changePct: number;
+    candles: Array<{
+      time: number;
+      open: number;
+      high: number;
+      low: number;
+      close: number;
+      volume: number;
+    }>;
+    delayed: boolean;
+  }>({
+    queryKey: ["live-market", selectedSymbol, inst?.exchange ?? "NSE", timeframe],
+    enabled: liveMarketMode,
+    refetchInterval: 45_000,
+    queryFn: async () => {
+      const r = await fetch(
+        `/api/market/live?symbol=${encodeURIComponent(selectedSymbol)}&exchange=${encodeURIComponent(inst?.exchange ?? "NSE")}&timeframe=${timeframe}`
+      );
+      if (!r.ok) throw new Error("Live feed unavailable");
+      return r.json();
+    },
+  });
+
   const live = livePrices[selectedSymbol];
-  const displayPrice = live?.priceDisplay ?? inst?.priceDisplay ?? "—";
-  const displayPct = live?.changePercent ?? inst?.changePercent ?? 0;
-  const currentPriceNum = Number(live?.priceMinor ?? inst?.priceMinor ?? "0") / 100;
+  const usingLive = liveMarketMode && Boolean(liveMarketQuery.data);
+  const currencySym = inst?.currency === "USD" ? "$" : "₹";
+  const displayPrice = usingLive
+    ? `${currencySym}${liveMarketQuery.data!.price.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+    : (live?.priceDisplay ?? inst?.priceDisplay ?? "—");
+  const displayPct = usingLive
+    ? liveMarketQuery.data!.changePct
+    : (live?.changePercent ?? inst?.changePercent ?? 0);
+  const currentPriceNum = usingLive
+    ? liveMarketQuery.data!.price
+    : Number(live?.priceMinor ?? inst?.priceMinor ?? "0") / 100;
 
   const activeWatchlist = watchlistsQuery.data?.watchlists.find(
     (w) => w.id === selectedWatchlistId
@@ -858,6 +895,39 @@ function TradeContent() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <div
+            role="group"
+            aria-label="Market data mode"
+            className="inline-flex rounded-full border border-border-subtle bg-bg-surface p-0.5 text-xs"
+          >
+            <button
+              type="button"
+              onClick={() => setLiveMarketMode(false)}
+              className={`rounded-full px-3 py-1 font-medium transition-colors ${
+                !liveMarketMode
+                  ? "bg-bg-elevated text-text-primary shadow-surface"
+                  : "text-text-secondary hover:text-text-primary"
+              }`}
+            >
+              Practice
+            </button>
+            <button
+              type="button"
+              onClick={() => setLiveMarketMode(true)}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium transition-colors ${
+                liveMarketMode
+                  ? "bg-accent text-bg-canvas shadow-surface"
+                  : "text-text-secondary hover:text-text-primary"
+              }`}
+            >
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  liveMarketMode ? "bg-bg-canvas" : "bg-gain"
+                }`}
+              />
+              Live Market
+            </button>
+          </div>
           <Button variant="secondary" size="sm" onClick={simulateMarketOpen}>
             Check waiting orders
           </Button>
@@ -1127,8 +1197,12 @@ function TradeContent() {
 
           <PriceChart
             symbol={selectedSymbol}
-            candles={candlesQuery.data?.candles ?? []}
-            loading={candlesQuery.isLoading}
+            candles={
+              usingLive && (liveMarketQuery.data?.candles.length ?? 0) > 0
+                ? liveMarketQuery.data!.candles
+                : (candlesQuery.data?.candles ?? [])
+            }
+            loading={liveMarketMode ? liveMarketQuery.isLoading : candlesQuery.isLoading}
             timeframe={timeframe}
             onTimeframeChange={setTimeframe}
             currencySymbol={inst?.currency === "USD" ? "$" : "₹"}

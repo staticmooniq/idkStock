@@ -6,7 +6,18 @@ import { useUiStore } from "@/stores/ui-store";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TermTooltip } from "@/components/glossary/term-tooltip";
-import { calcEMA, calcMACD, calcRSI, calcSMA, INDICATOR_EXPLAINERS } from "@/lib/market/indicators";
+import {
+  calcATR,
+  calcBollingerBands,
+  calcEMA,
+  calcMACD,
+  calcRSI,
+  calcSMA,
+  calcSupertrend,
+  calcVWAP,
+  computeSignalSummary,
+  INDICATOR_EXPLAINERS,
+} from "@/lib/market/indicators";
 
 export interface CandlePoint {
   time: number;
@@ -20,7 +31,7 @@ export interface CandlePoint {
 const TIMEFRAMES = ["1D", "1W", "1M", "3M", "1Y", "5Y"] as const;
 export type ChartTimeframe = (typeof TIMEFRAMES)[number];
 
-type IndicatorKey = "SMA" | "EMA" | "VOLUME" | "RSI" | "MACD";
+type IndicatorKey = "SMA" | "EMA" | "BB" | "VWAP" | "SUPERTREND" | "ATR" | "VOLUME" | "RSI" | "MACD";
 
 export function PriceChart({
   symbol,
@@ -67,8 +78,31 @@ export function PriceChart({
     [candles, activeIndicators]
   );
 
+  const bbData = useMemo(
+    () => (activeIndicators.includes("BB") ? calcBollingerBands(candles, 20, 2) : []),
+    [candles, activeIndicators]
+  );
+
+  const vwapData = useMemo(
+    () => (activeIndicators.includes("VWAP") ? calcVWAP(candles) : []),
+    [candles, activeIndicators]
+  );
+
+  const stData = useMemo(
+    () => (activeIndicators.includes("SUPERTREND") ? calcSupertrend(candles, 10, 3) : []),
+    [candles, activeIndicators]
+  );
+
+  const atrSeries = useMemo(
+    () => (activeIndicators.includes("ATR") ? calcATR(candles, 14) : []),
+    [candles, activeIndicators]
+  );
+
+  const signalSummary = useMemo(() => computeSignalSummary(candles), [candles]);
+
   const latestRsi = rsiSeries.length > 0 ? rsiSeries[rsiSeries.length - 1]!.value : null;
   const latestMacd = macdSeries.length > 0 ? macdSeries[macdSeries.length - 1]! : null;
+  const latestAtr = atrSeries.length > 0 ? atrSeries[atrSeries.length - 1]!.value : null;
 
   useEffect(() => {
     const el = containerRef.current;
@@ -175,6 +209,41 @@ export function PriceChart({
       emaLine.setData(emaData.map((p) => ({ time: p.time as Time, value: p.value })));
     }
 
+    if (activeIndicators.includes("BB") && bbData.length > 0) {
+      const upperLine = chart.addLineSeries({
+        color: "rgba(56, 189, 248, 0.75)",
+        lineWidth: 1,
+        lineStyle: 2,
+        priceLineVisible: false,
+      });
+      upperLine.setData(bbData.map((p) => ({ time: p.time as Time, value: p.upper })));
+      const lowerLine = chart.addLineSeries({
+        color: "rgba(56, 189, 248, 0.75)",
+        lineWidth: 1,
+        lineStyle: 2,
+        priceLineVisible: false,
+      });
+      lowerLine.setData(bbData.map((p) => ({ time: p.time as Time, value: p.lower })));
+    }
+
+    if (activeIndicators.includes("VWAP") && vwapData.length > 0) {
+      const vwapLine = chart.addLineSeries({
+        color: "#F59E0B",
+        lineWidth: 1,
+        priceLineVisible: false,
+      });
+      vwapLine.setData(vwapData.map((p) => ({ time: p.time as Time, value: p.value })));
+    }
+
+    if (activeIndicators.includes("SUPERTREND") && stData.length > 0) {
+      const stLine = chart.addLineSeries({
+        color: stData[stData.length - 1]?.direction === 1 ? "#22C55E" : "#EF4444",
+        lineWidth: 2,
+        priceLineVisible: false,
+      });
+      stLine.setData(stData.map((p) => ({ time: p.time as Time, value: p.value })));
+    }
+
     if (activeIndicators.includes("VOLUME")) {
       const volSeries = chart.addHistogramSeries({
         priceFormat: { type: "volume" },
@@ -213,7 +282,7 @@ export function PriceChart({
       chart.remove();
       chartRef.current = null;
     };
-  }, [candles, theme, chartType, timeframe, activeIndicators, smaData, emaData]);
+  }, [candles, theme, chartType, timeframe, activeIndicators, smaData, emaData, bbData, vwapData, stData]);
 
   return (
     <div className="liquid-glass rounded-2xl p-5 shadow-surface sm:p-6">
@@ -279,7 +348,7 @@ export function PriceChart({
       {/* Indicators Bar with plain-language explainers */}
       <div className="mb-3 flex flex-wrap items-center gap-1.5 border-b border-border-subtle pb-3">
         <span className="mr-1 text-[11px] text-text-muted">Chart helpers:</span>
-        {(["SMA", "EMA", "VOLUME", "RSI", "MACD"] as const).map((key) => {
+        {(["SMA", "EMA", "BB", "VWAP", "SUPERTREND", "ATR", "VOLUME", "RSI", "MACD"] as const).map((key) => {
           const meta = INDICATOR_EXPLAINERS[key];
           const active = activeIndicators.includes(key);
           return (
@@ -316,8 +385,10 @@ export function PriceChart({
         />
       )}
 
-      {/* Optional RSI / MACD Readouts */}
-      {(activeIndicators.includes("RSI") || activeIndicators.includes("MACD")) && (
+      {/* Optional RSI / MACD / ATR Readouts */}
+      {(activeIndicators.includes("RSI") ||
+        activeIndicators.includes("MACD") ||
+        activeIndicators.includes("ATR")) && (
         <div className="mt-3 grid gap-3 border-t border-border-subtle pt-3 text-xs sm:grid-cols-2">
           {activeIndicators.includes("RSI") ? (
             <div className="rounded-lg bg-bg-elevated/60 px-3 py-2">
@@ -351,8 +422,44 @@ export function PriceChart({
               ) : null}
             </div>
           ) : null}
+          {activeIndicators.includes("ATR") ? (
+            <div>
+              <span className="text-text-muted">Daily swing size (ATR 14): </span>
+              <span className="font-mono font-medium text-text-primary">
+                {latestAtr !== null ? latestAtr : "Need more bars"}
+              </span>
+            </div>
+          ) : null}
         </div>
       )}
+
+      {/* Free Rule-Based Signal Summary */}
+      {signalSummary ? (
+        <div className="rounded-xl border border-border-subtle bg-bg-surface/80 p-3.5 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="font-semibold text-text-primary">Indicator Signal Summary</span>
+              <span
+                className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-medium ${
+                  signalSummary.bias === "Bullish"
+                    ? "bg-gain/15 text-gain"
+                    : signalSummary.bias === "Bearish"
+                      ? "bg-loss/15 text-loss"
+                      : "bg-bg-elevated text-text-secondary"
+                }`}
+              >
+                {signalSummary.bias} · {signalSummary.bullishCount}/{signalSummary.totalChecks}
+              </span>
+            </div>
+            <span className="text-[11px] text-text-muted">Educational observation only</span>
+          </div>
+          <ul className="mt-2 space-y-1 text-[11px] text-text-secondary">
+            {signalSummary.bullets.map((b) => (
+              <li key={b}>• {b}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </div>
   );
 }
