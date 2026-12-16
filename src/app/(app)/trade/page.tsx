@@ -267,7 +267,7 @@ function TradeContent() {
       }
     };
     return () => es.close();
-  }, [instrumentsQuery.data?.instruments]);
+  }, [instrumentsQuery.data?.instruments, liveMarketMode]);
 
   const portfolioId =
     selectedPortfolioId || (meQuery.data?.user?.defaultPortfolioId as string | undefined);
