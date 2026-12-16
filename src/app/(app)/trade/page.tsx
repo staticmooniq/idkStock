@@ -233,7 +233,7 @@ function TradeContent() {
       .slice(0, 12)
       .map((i) => i.symbol)
       .join(",");
-    if (!syms) return;
+    if (!syms || liveMarketMode) return;
 
     const es = new EventSource(`/api/market/stream?symbols=${encodeURIComponent(syms)}`);
     es.onmessage = (evt) => {
