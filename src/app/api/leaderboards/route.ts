@@ -18,41 +18,56 @@ export async function GET(req: NextRequest) {
       followingIds = [user.id, ...follows.map((f) => f.followingId)];
     }
 
-    const snapshots = await prisma.leaderboardSnapshot.findMany({
+    const users = await prisma.user.findMany({
       where: {
-        periodKey: "current",
-        ...(scope === "FRIENDS" && user ? { userId: { in: followingIds } } : {}),
+        deletedAt: null,
+        OR: [
+          { profile: { isPublicProfile: true } },
+          ...(user ? [{ id: user.id }] : []),
+        ],
+        ...(scope === "FRIENDS" && user ? { id: { in: followingIds } } : {}),
         ...(scope === "GROUP" && groupFilter
-          ? { groupName: { contains: groupFilter, mode: "insensitive" } }
+          ? { profile: { collegeOrGroup: { contains: groupFilter, mode: "insensitive" } } }
           : {}),
       },
-      orderBy: { riskAdjustedScore: "desc" },
-      include: {
-        user: {
+      select: {
+        id: true,
+        name: true,
+        profile: {
           select: {
-            id: true,
-            name: true,
-            profile: { select: { xp: true, collegeOrGroup: true, isPublicProfile: true } },
+            xp: true,
+            currentStreak: true,
+            collegeOrGroup: true,
+            isPublicProfile: true,
           },
+        },
+        leaderboardEntries: {
+          where: { periodKey: "current" },
+          take: 1,
         },
       },
       take: 50,
     });
 
-    return jsonOk({
-      scope,
-      entries: snapshots.map((s, idx) => ({
-        rank: idx + 1,
-        userId: s.userId,
-        name: s.user.name,
-        collegeOrGroup: s.groupName ?? s.user.profile?.collegeOrGroup ?? null,
-        isPublicProfile: s.user.profile?.isPublicProfile ?? false,
-        xp: s.user.profile?.xp ?? 0,
-        riskAdjustedScore: Number(s.riskAdjustedScore),
-        totalReturnPercent: Number(s.totalReturnPercent),
-        maxDrawdownPercent: Number(s.maxDrawdownPercent),
-      })),
-    });
+    const entries = users
+      .map((u) => {
+        const snap = u.leaderboardEntries[0];
+        return {
+          userId: u.id,
+          name: u.name,
+          collegeOrGroup: snap?.groupName ?? u.profile?.collegeOrGroup ?? null,
+          isPublicProfile: u.profile?.isPublicProfile ?? false,
+          xp: u.profile?.xp ?? 0,
+          streak: u.profile?.currentStreak ?? 0,
+          riskAdjustedScore: snap ? Number(snap.riskAdjustedScore) : 0,
+          totalReturnPercent: snap ? Number(snap.totalReturnPercent) : 0,
+          maxDrawdownPercent: snap ? Number(snap.maxDrawdownPercent) : 0,
+        };
+      })
+      .sort((a, b) => b.riskAdjustedScore - a.riskAdjustedScore || b.xp - a.xp)
+      .map((e, idx) => ({ ...e, rank: idx + 1 }));
+
+    return jsonOk({ scope, entries });
   } catch (err) {
     return serverError(err);
   }
