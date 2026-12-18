@@ -577,7 +577,11 @@ export default function LearnPage() {
                       {!course.isOutlineOnly ? (
                         <Link href={`/learn/${course.slug}`}>
                           <Button size="sm" variant="chrome">
-                            {course.completedLessonCount > 0 ? "Continue" : "Open course"}
+                            {course.progressPercent >= 100
+                              ? "Revisit"
+                              : course.completedLessonCount > 0
+                                ? "Continue"
+                                : "Start course"}
                             <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
                           </Button>
                         </Link>
