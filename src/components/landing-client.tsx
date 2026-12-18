@@ -8,12 +8,14 @@ import {
   Check,
   Menu,
   Moon,
+  Sparkles,
   Sun,
   X,
 } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import { useUiStore } from "@/stores/ui-store";
 import { Button, RollLabel } from "@/components/ui/button";
+import { MagneticLiquidButton } from "@/components/ui/magnetic-liquid-button";
 import { AccentSwitcher } from "@/components/ui/accent-switcher";
 import { LampToggle } from "@/components/ui/lamp-toggle";
 import { Disclaimer } from "@/components/disclaimer";
@@ -238,9 +240,14 @@ export function LandingClient({ initialLoggedIn = false }: { initialLoggedIn?: b
                   Sign in
                 </Link>
                 <Link href="/auth/signup" className="hidden sm:inline-flex">
-                  <Button size="sm" variant="chrome">
+                  <MagneticLiquidButton
+                    variant="cosmic"
+                    size="sm"
+                    leftIcon={<Sparkles className="h-3.5 w-3.5 text-violet-400" />}
+                    rightIcon={<ArrowRight className="h-3.5 w-3.5 text-fuchsia-400" />}
+                  >
                     Get started
-                  </Button>
+                  </MagneticLiquidButton>
                 </Link>
               </>
             ) : null}
