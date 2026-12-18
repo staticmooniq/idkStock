@@ -45,6 +45,11 @@ export async function GET(req: NextRequest) {
           where: { periodKey: "current" },
           take: 1,
         },
+        portfolios: {
+          where: { isDefault: true },
+          select: { cashBalanceMinor: true },
+          take: 1,
+        },
       },
       take: 50,
     });
@@ -52,6 +57,8 @@ export async function GET(req: NextRequest) {
     const entries = users
       .map((u) => {
         const snap = u.leaderboardEntries[0];
+        const cashMinor = u.portfolios[0]?.cashBalanceMinor ?? BigInt(100000000);
+        const cash = Number(cashMinor) / 100;
         return {
           userId: u.id,
           name: u.name,
@@ -59,11 +66,20 @@ export async function GET(req: NextRequest) {
           isPublicProfile: u.profile?.isPublicProfile ?? false,
           xp: u.profile?.xp ?? 0,
           streak: u.profile?.currentStreak ?? 0,
+          cash,
           riskAdjustedScore: snap ? Number(snap.riskAdjustedScore) : 0,
           totalReturnPercent: snap ? Number(snap.totalReturnPercent) : 0,
           maxDrawdownPercent: snap ? Number(snap.maxDrawdownPercent) : 0,
         };
       })
+      .filter(
+        (e) =>
+          e.xp > 0 ||
+          e.streak > 0 ||
+          e.totalReturnPercent !== 0 ||
+          e.riskAdjustedScore !== 0 ||
+          Math.abs(e.cash - 1_000_000) > 1
+      )
       .sort((a, b) => b.riskAdjustedScore - a.riskAdjustedScore || b.xp - a.xp)
       .map((e, idx) => ({ ...e, rank: idx + 1 }));
 

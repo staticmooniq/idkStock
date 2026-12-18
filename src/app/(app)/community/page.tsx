@@ -16,6 +16,8 @@ interface LeaderboardEntry {
   name: string;
   collegeOrGroup: string | null;
   xp: number;
+  streak?: number;
+  cash?: number;
   riskAdjustedScore: number;
   totalReturnPercent: number;
   maxDrawdownPercent: number;
@@ -202,16 +204,27 @@ export default function CommunityPage() {
                       <th className="py-2 pr-4">Rank</th>
                       <th className="py-2 pr-4">Learner</th>
                       <th className="py-2 pr-4">Group</th>
-                      <th className="py-2 pr-4">Return</th>
-                      <th className="py-2 pr-4">Biggest drop</th>
-                      <th className="py-2 text-right">Risk-adjusted score</th>
+                      {sortBy === "SCORE" ? (
+                        <>
+                          <th className="py-2 pr-4">Return</th>
+                          <th className="py-2 pr-4">Biggest drop</th>
+                          <th className="py-2 text-right">Risk-adjusted score</th>
+                        </>
+                      ) : sortBy === "RETURN" ? (
+                        <th className="py-2 text-right">Virtual cash</th>
+                      ) : (
+                        <>
+                          <th className="py-2 pr-4">Streak</th>
+                          <th className="py-2 text-right">XP</th>
+                        </>
+                      )}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border-subtle">
                     {[...(boardsQuery.data?.entries ?? [])]
                       .sort((a, b) =>
                         sortBy === "RETURN"
-                          ? b.totalReturnPercent - a.totalReturnPercent
+                          ? (b.cash ?? 0) - (a.cash ?? 0)
                           : sortBy === "XP"
                             ? b.xp - a.xp
                             : b.riskAdjustedScore - a.riskAdjustedScore
@@ -223,15 +236,32 @@ export default function CommunityPage() {
                         <td className="py-3 pr-4 text-text-secondary">
                           {row.collegeOrGroup ?? "—"}
                         </td>
-                        <td className="py-3 pr-4 tabular-nums text-gain">
-                          +{row.totalReturnPercent}%
-                        </td>
-                        <td className="py-3 pr-4 tabular-nums text-text-secondary">
-                          -{row.maxDrawdownPercent}%
-                        </td>
-                        <td className="py-3 text-right tabular-nums font-semibold text-accent">
-                          {row.riskAdjustedScore}
-                        </td>
+                        {sortBy === "SCORE" ? (
+                          <>
+                            <td className="py-3 pr-4 tabular-nums text-gain">
+                              +{row.totalReturnPercent}%
+                            </td>
+                            <td className="py-3 pr-4 tabular-nums text-text-secondary">
+                              -{row.maxDrawdownPercent}%
+                            </td>
+                            <td className="py-3 text-right tabular-nums font-semibold text-accent">
+                              {row.riskAdjustedScore}
+                            </td>
+                          </>
+                        ) : sortBy === "RETURN" ? (
+                          <td className="py-3 text-right font-mono tabular-nums font-semibold text-accent">
+                            ₹{(row.cash ?? 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                          </td>
+                        ) : (
+                          <>
+                            <td className="py-3 pr-4 font-mono tabular-nums text-text-secondary">
+                              {row.streak ?? 0}d
+                            </td>
+                            <td className="py-3 text-right font-mono tabular-nums font-semibold text-accent">
+                              {row.xp} XP
+                            </td>
+                          </>
+                        )}
                       </tr>
                     ))}
                   </tbody>
