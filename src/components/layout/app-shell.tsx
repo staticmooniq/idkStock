@@ -220,14 +220,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     href={item.href}
                     data-tour={`nav-${item.label.toLowerCase()}`}
                     className={cn(
-                      "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition-all",
+                      "relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors",
                       active
-                        ? "bg-bg-elevated text-text-primary shadow-surface"
+                        ? "text-text-primary"
                         : "text-text-secondary hover:text-text-primary"
                     )}
                   >
-                    <Icon className="h-3.5 w-3.5" strokeWidth={1.6} />
-                    <span>{item.label}</span>
+                    {active ? (
+                      <motion.span
+                        layoutId="desktop-nav-pill"
+                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                        className="absolute inset-0 rounded-full bg-bg-elevated shadow-surface"
+                      />
+                    ) : null}
+                    <Icon className="relative z-10 h-3.5 w-3.5" strokeWidth={1.6} />
+                    <span className="relative z-10">{item.label}</span>
                   </Link>
                 );
               })}
@@ -306,14 +313,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Link
                   href="/chat"
                   className={cn(
-                    "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition-all",
+                    "relative inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors",
                     pathname.startsWith("/chat")
-                      ? "bg-bg-elevated text-text-primary shadow-surface"
+                      ? "text-text-primary"
                       : "text-text-secondary hover:text-text-primary"
                   )}
                 >
-                  <MessageSquare className="h-3.5 w-3.5" strokeWidth={1.6} />
-                  <span>Chat (beta)</span>
+                  {pathname.startsWith("/chat") ? (
+                    <motion.span
+                      layoutId="desktop-nav-pill"
+                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      className="absolute inset-0 rounded-full bg-bg-elevated shadow-surface"
+                    />
+                  ) : null}
+                  <MessageSquare className="relative z-10 h-3.5 w-3.5" strokeWidth={1.6} />
+                  <span className="relative z-10">Chat (beta)</span>
                 </Link>
               ) : null}
             </nav>

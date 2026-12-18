@@ -120,18 +120,27 @@ export default function CommunityPage() {
       {tab === "boards" ? (
         <div className="space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex gap-1.5 rounded-lg bg-bg-surface p-1 text-xs border border-border-subtle">
+            <div className="flex gap-1 rounded-lg bg-bg-surface p-1 text-xs border border-border-subtle">
               {(["GLOBAL", "FRIENDS", "GROUP"] as const).map((sc) => (
                 <button
                   key={sc}
                   type="button"
                   onClick={() => setScope(sc)}
                   className={cn(
-                    "rounded-md px-3 py-1 font-medium",
-                    scope === sc ? "bg-accent-soft text-accent" : "text-text-secondary"
+                    "relative rounded-md px-3 py-1 font-medium transition-colors",
+                    scope === sc ? "text-accent" : "text-text-secondary hover:text-text-primary"
                   )}
                 >
-                  {sc === "GLOBAL" ? "Global" : sc === "FRIENDS" ? "Friends" : "College / Group"}
+                  {scope === sc ? (
+                    <motion.span
+                      layoutId="community-scope-pill"
+                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      className="absolute inset-0 rounded-md bg-accent-soft"
+                    />
+                  ) : null}
+                  <span className="relative z-10">
+                    {sc === "GLOBAL" ? "Global" : sc === "FRIENDS" ? "Friends" : "College / Group"}
+                  </span>
                 </button>
               ))}
             </div>
