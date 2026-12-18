@@ -94,25 +94,35 @@ export default function CommunityPage() {
             type="button"
             onClick={() => setTab("boards")}
             className={cn(
-              "rounded-full px-3.5 py-1.5 font-medium transition-colors",
-              tab === "boards"
-                ? "bg-bg-elevated text-text-primary shadow-surface"
-                : "text-text-secondary"
+              "relative rounded-full px-3.5 py-1.5 font-medium transition-colors",
+              tab === "boards" ? "text-text-primary" : "text-text-secondary"
             )}
           >
-            Leaderboards
+            {tab === "boards" ? (
+              <motion.span
+                layoutId="community-tab-pill"
+                transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                className="absolute inset-0 rounded-full bg-bg-elevated shadow-surface"
+              />
+            ) : null}
+            <span className="relative z-10">Leaderboards</span>
           </button>
           <button
             type="button"
             onClick={() => setTab("learners")}
             className={cn(
-              "rounded-full px-3.5 py-1.5 font-medium transition-colors",
-              tab === "learners"
-                ? "bg-bg-elevated text-text-primary shadow-surface"
-                : "text-text-secondary"
+              "relative rounded-full px-3.5 py-1.5 font-medium transition-colors",
+              tab === "learners" ? "text-text-primary" : "text-text-secondary"
             )}
           >
-            Public learners
+            {tab === "learners" ? (
+              <motion.span
+                layoutId="community-tab-pill"
+                transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                className="absolute inset-0 rounded-full bg-bg-elevated shadow-surface"
+              />
+            ) : null}
+            <span className="relative z-10">Public learners</span>
           </button>
         </div>
       </div>

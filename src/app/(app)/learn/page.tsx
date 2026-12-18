@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -234,24 +235,38 @@ export default function LearnPage() {
             <button
               type="button"
               onClick={() => setTab("courses")}
-              className={`rounded-full px-4 py-1.5 text-xs font-medium transition-all ${
+              className={`relative rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
                 tab === "courses"
-                  ? "bg-bg-elevated text-text-primary shadow-surface"
+                  ? "text-text-primary"
                   : "text-text-secondary hover:text-text-primary"
               }`}
             >
-              Courses
+              {tab === "courses" ? (
+                <motion.span
+                  layoutId="learn-tab-pill"
+                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  className="absolute inset-0 rounded-full bg-bg-elevated shadow-surface"
+                />
+              ) : null}
+              <span className="relative z-10">Courses</span>
             </button>
             <button
               type="button"
               onClick={() => setTab("glossary")}
-              className={`rounded-full px-4 py-1.5 text-xs font-medium transition-all ${
+              className={`relative rounded-full px-4 py-1.5 text-xs font-medium transition-colors ${
                 tab === "glossary"
-                  ? "bg-bg-elevated text-text-primary shadow-surface"
+                  ? "text-text-primary"
                   : "text-text-secondary hover:text-text-primary"
               }`}
             >
-              Plain-word glossary
+              {tab === "glossary" ? (
+                <motion.span
+                  layoutId="learn-tab-pill"
+                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  className="absolute inset-0 rounded-full bg-bg-elevated shadow-surface"
+                />
+              ) : null}
+              <span className="relative z-10">Plain-word glossary</span>
             </button>
           </div>
         </div>
@@ -380,13 +395,20 @@ export default function LearnPage() {
                     key={lvl.id}
                     type="button"
                     onClick={() => setLevelFilter(lvl.id)}
-                    className={`rounded-lg px-3 py-1.5 font-medium transition-colors ${
+                    className={`relative rounded-lg px-3 py-1.5 font-medium transition-colors ${
                       levelFilter === lvl.id
-                        ? "bg-accent text-accent-contrast"
+                        ? "text-accent-contrast"
                         : "text-text-secondary hover:text-text-primary"
                     }`}
                   >
-                    {lvl.label}
+                    {levelFilter === lvl.id ? (
+                      <motion.span
+                        layoutId="learn-level-pill"
+                        transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                        className="absolute inset-0 rounded-lg bg-accent"
+                      />
+                    ) : null}
+                    <span className="relative z-10">{lvl.label}</span>
                   </button>
                 ))}
               </div>
