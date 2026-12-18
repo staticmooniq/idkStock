@@ -513,12 +513,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex flex-col items-center gap-0.5 rounded-xl px-3 py-1 text-[10px] font-medium transition-colors",
+                "relative flex flex-col items-center gap-0.5 rounded-xl px-3.5 py-1 text-[10px] font-medium transition-transform duration-100 active:scale-95",
                 active ? "text-accent" : "text-text-secondary"
               )}
             >
-              <Icon className="h-4 w-4" strokeWidth={1.7} />
-              <span>{item.label}</span>
+              {active ? (
+                <motion.span
+                  layoutId="mobile-tab-pill"
+                  transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                  className="absolute inset-0 rounded-xl bg-accent-soft"
+                />
+              ) : null}
+              <Icon className="relative z-10 h-4 w-4" strokeWidth={1.7} />
+              <span className="relative z-10">{item.label}</span>
             </Link>
           );
         })}
@@ -526,7 +533,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           type="button"
           onClick={() => setMobileMoreOpen(true)}
           className={cn(
-            "flex flex-col items-center gap-0.5 rounded-xl px-3 py-1 text-[10px] font-medium transition-colors",
+            "relative flex flex-col items-center gap-0.5 rounded-xl px-3.5 py-1 text-[10px] font-medium transition-transform duration-100 active:scale-95",
             mobileMoreOpen ? "text-accent" : "text-text-secondary"
           )}
         >
@@ -535,7 +542,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </button>
       </nav>
 
-      {/* Mobile Slide-Up More Sheet */}
+      {/* Mobile Slide-Up More Sheet (GPU-accelerated, zero-jitter) */}
       <AnimatePresence>
         {mobileMoreOpen ? (
           <div className="fixed inset-0 z-50 lg:hidden">
@@ -543,36 +550,38 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.16 }}
-              className="fixed inset-0 bg-black/50"
+              transition={{ duration: 0.18, ease: "easeOut" }}
+              className="fixed inset-0 bg-black/55"
               onClick={() => setMobileMoreOpen(false)}
             />
             <motion.div
               initial={{ y: "100%" }}
               animate={{ y: 0 }}
               exit={{ y: "100%" }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="liquid-glass fixed inset-x-0 bottom-0 z-50 rounded-t-3xl border-t border-border-strong p-5 pb-8 shadow-2xl"
+              transition={{ type: "spring", stiffness: 360, damping: 34, mass: 0.85 }}
+              style={{ willChange: "transform" }}
+              className="fixed inset-x-0 bottom-0 z-50 rounded-t-3xl border-t border-border-strong bg-bg-surface px-5 pb-8 pt-3 shadow-2xl"
             >
+              <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-border-strong" />
               <div className="mb-4 flex items-center justify-between">
                 <span className="text-sm font-semibold text-text-primary">More</span>
                 <button
                   type="button"
                   onClick={() => setMobileMoreOpen(false)}
                   aria-label="Close menu"
-                  className="rounded-full p-1.5 text-text-muted hover:bg-bg-subtle hover:text-text-primary"
+                  className="rounded-full p-1.5 text-text-muted transition-colors hover:bg-bg-subtle hover:text-text-primary active:scale-95"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-2 gap-2.5">
                 {MORE_NAV.slice(2).map((item) => {
                   const Icon = item.icon;
                   return (
                     <Link
                       key={item.href}
                       href={item.href}
-                      className="flex items-center gap-2.5 rounded-2xl border border-border-subtle bg-bg-surface/80 p-3 text-xs font-medium text-text-primary"
+                      className="flex items-center gap-2.5 rounded-2xl border border-border-subtle bg-bg-elevated/70 p-3 text-xs font-medium text-text-primary transition-transform duration-100 active:scale-95"
                     >
                       <Icon className="h-4 w-4 text-accent" strokeWidth={1.6} />
                       <span>{item.label}</span>
@@ -582,7 +591,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {data?.user.canAccessChat || data?.user.role === "ADMIN" ? (
                   <Link
                     href="/chat"
-                    className="flex items-center gap-2.5 rounded-2xl border border-border-subtle bg-bg-surface/80 p-3 text-xs font-medium text-text-primary"
+                    className="flex items-center gap-2.5 rounded-2xl border border-border-subtle bg-bg-elevated/70 p-3 text-xs font-medium text-text-primary transition-transform duration-100 active:scale-95"
                   >
                     <MessageSquare className="h-4 w-4 text-accent" strokeWidth={1.6} />
                     <span>Chat (beta)</span>
@@ -590,14 +599,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 ) : null}
                 <Link
                   href="/profile"
-                  className="flex items-center gap-2.5 rounded-2xl border border-border-subtle bg-bg-surface/80 p-3 text-xs font-medium text-text-primary"
+                  className="flex items-center gap-2.5 rounded-2xl border border-border-subtle bg-bg-elevated/70 p-3 text-xs font-medium text-text-primary transition-transform duration-100 active:scale-95"
                 >
                   <User className="h-4 w-4 text-accent" strokeWidth={1.6} />
                   <span>Profile</span>
                 </Link>
                 <Link
                   href="/settings"
-                  className="flex items-center gap-2.5 rounded-2xl border border-border-subtle bg-bg-surface/80 p-3 text-xs font-medium text-text-primary"
+                  className="flex items-center gap-2.5 rounded-2xl border border-border-subtle bg-bg-elevated/70 p-3 text-xs font-medium text-text-primary transition-transform duration-100 active:scale-95"
                 >
                   <Settings className="h-4 w-4 text-accent" strokeWidth={1.6} />
                   <span>Settings</span>
