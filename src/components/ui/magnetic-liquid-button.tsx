@@ -164,3 +164,39 @@ export function MagneticLiquidButton({
     </motion.button>
   );
 }
+
+
+export function MagneticWrap({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const sx = useSpring(mx, { stiffness: 260, damping: 20, mass: 0.5 });
+  const sy = useSpring(my, { stiffness: 260, damping: 20, mass: 0.5 });
+
+  return (
+    <motion.div
+      ref={ref}
+      style={{ x: sx, y: sy }}
+      onMouseMove={(e) => {
+        const el = ref.current;
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        mx.set((e.clientX - rect.left - rect.width / 2) * 0.18);
+        my.set((e.clientY - rect.top - rect.height / 2) * 0.18);
+      }}
+      onMouseLeave={() => {
+        mx.set(0);
+        my.set(0);
+      }}
+      className={cn("inline-flex", className)}
+    >
+      {children}
+    </motion.div>
+  );
+}

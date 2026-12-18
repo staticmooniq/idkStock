@@ -15,7 +15,7 @@ import {
 import { BRAND } from "@/lib/brand";
 import { useUiStore } from "@/stores/ui-store";
 import { Button, RollLabel } from "@/components/ui/button";
-import { MagneticLiquidButton } from "@/components/ui/magnetic-liquid-button";
+import { MagneticLiquidButton, MagneticWrap } from "@/components/ui/magnetic-liquid-button";
 import { AccentSwitcher } from "@/components/ui/accent-switcher";
 import { LampToggle } from "@/components/ui/lamp-toggle";
 import { Disclaimer } from "@/components/disclaimer";
@@ -383,20 +383,24 @@ export function LandingClient({ initialLoggedIn = false }: { initialLoggedIn?: b
             style={{ "--d": "0.66s" } as React.CSSProperties}
           >
             {isLoggedIn ? (
-              <FireButton>
-                <Link href="/dashboard" className="w-full sm:w-auto">
-                  <RollLabel hoverText="W Choice" className="w-full justify-between px-6 py-2 text-base sm:w-auto">
-                    Take me to my Dashboard
-                  </RollLabel>
-                </Link>
-              </FireButton>
+              <MagneticWrap className="w-full justify-center sm:w-auto">
+                <FireButton>
+                  <Link href="/dashboard" className="w-full sm:w-auto">
+                    <RollLabel hoverText="W Choice" className="w-full justify-between px-6 py-2 text-base sm:w-auto">
+                      Take me to my Dashboard
+                    </RollLabel>
+                  </Link>
+                </FireButton>
+              </MagneticWrap>
             ) : (
               <>
-                <Link href="/auth/signup" className="w-full sm:w-auto">
-                  <RollLabel hoverText="W Choice" className="w-full justify-between sm:w-auto">
-                    Start learning free
-                  </RollLabel>
-                </Link>
+                <MagneticWrap className="w-full justify-center sm:w-auto">
+                  <Link href="/auth/signup" className="w-full sm:w-auto">
+                    <RollLabel hoverText="W Choice" className="w-full justify-between sm:w-auto">
+                      Start learning free
+                    </RollLabel>
+                  </Link>
+                </MagneticWrap>
                 <Link
                   href="/auth/login"
                   className="liquid-glass inline-flex h-11 w-full items-center justify-center rounded-full px-6 text-sm font-medium text-text-primary transition-colors hover:bg-bg-elevated/80 sm:w-auto"
