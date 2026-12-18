@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { motion } from "framer-motion";
 import { Users, Trophy, UserPlus, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -41,7 +42,7 @@ export default function CommunityPage() {
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<"boards" | "learners">("boards");
   const [scope, setScope] = useState<"GLOBAL" | "FRIENDS" | "GROUP">("GLOBAL");
-  const [sortBy, setSortBy] = useState<"SCORE" | "RETURN" | "XP">("SCORE");
+  const [sortBy, setSortBy] = useState<"RETURN" | "XP" | "SCORE">("RETURN");
   const [groupFilter, setGroupFilter] = useState("");
 
   const boardsQuery = useQuery<{ entries: LeaderboardEntry[] }>({
@@ -135,12 +136,12 @@ export default function CommunityPage() {
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-border-subtle bg-bg-surface p-1 text-xs">
+            <div className="flex flex-wrap items-center gap-1 rounded-lg border border-border-subtle bg-bg-surface p-1 text-xs">
               {(
                 [
-                  { id: "SCORE", label: "Top risk-adjusted" },
-                  { id: "RETURN", label: "Top money" },
-                  { id: "XP", label: "Top XP" },
+                  { id: "RETURN", label: "Money" },
+                  { id: "XP", label: "XP" },
+                  { id: "SCORE", label: "Risk-Adjusted" },
                 ] as const
               ).map((s) => (
                 <button
@@ -148,11 +149,18 @@ export default function CommunityPage() {
                   type="button"
                   onClick={() => setSortBy(s.id)}
                   className={cn(
-                    "rounded-md px-3 py-1 font-medium transition-colors",
-                    sortBy === s.id ? "bg-accent-soft text-accent" : "text-text-secondary"
+                    "relative rounded-md px-3 py-1 font-medium transition-colors",
+                    sortBy === s.id ? "text-accent" : "text-text-secondary hover:text-text-primary"
                   )}
                 >
-                  {s.label}
+                  {sortBy === s.id ? (
+                    <motion.span
+                      layoutId="leaderboard-sort-pill"
+                      transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                      className="absolute inset-0 rounded-md bg-accent-soft"
+                    />
+                  ) : null}
+                  <span className="relative z-10">{s.label}</span>
                 </button>
               ))}
             </div>
